@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Prism</title>
+  <script src="shim.js"></script>
+  <link rel="stylesheet" href="popup.css"/>
+</head>
+<body>
+
+<div class="canopy">
+  <div class="canopy-left">
+    <div class="threat-box">
+      <span class="srv-dot" id="srvDot"></span>
+      <span class="threat-label">SYS</span>
+      <span class="threat-val" id="srvTxt">OFFLINE</span>
+    </div>
+    <div class="callsign">
+      <span class="callsign-name">PRISM</span>
+      <span class="callsign-sub">EXTRACTION UNIT</span>
+    </div>
+  </div>
+  <div class="canopy-center">
+    <div class="hud-clock" id="hudClock">00:00:00</div>
+    <div class="hud-date" id="hudDate">--/--/----</div>
+  </div>
+  <div class="canopy-right">
+    <div class="threat-box">
+      <span class="threat-label">ACTIVE</span>
+      <span class="threat-val red" id="activeJobCount">0</span>
+    </div>
+    <button class="cockpit-btn-sm" id="refreshServerBtn">PING</button>
+  </div>
+</div>
+
+<div class="master-warning" id="masterWarning" style="display:none">
+  <span class="mw-blink">⚠</span><span id="masterWarningText">MASTER WARNING</span><span class="mw-blink">⚠</span>
+</div>
+
+<nav class="weapon-select">
+  <button class="ws-btn active" data-tab="download"><span class="ws-icon">▼</span><span class="ws-label">ACQUIRE</span></button>
+  <button class="ws-btn" data-tab="jobs"><span class="ws-icon">◈</span><span class="ws-label">OPS <span class="ws-badge" id="jobsBadge"></span></span></button>
+  <button class="ws-btn" data-tab="queue"><span class="ws-icon">▤</span><span class="ws-label">QUEUE <span class="ws-badge" id="queueCount"></span></span></button>
+  <button class="ws-btn" data-tab="history"><span class="ws-icon">◷</span><span class="ws-label">INTEL</span></button>
+  <button class="ws-btn" data-tab="settings"><span class="ws-icon">⚙</span><span class="ws-label">CONFIG</span></button>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     TAB: ACQUIRE  (compact main view)
+════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-download">
+
+  <!-- TARGET LOCK card -->
+  <div class="target-lock" id="infoCard" style="display:none">
+    <div class="tl-corner tl-tl"></div><div class="tl-corner tl-tr"></div>
+    <div class="tl-corner tl-bl"></div><div class="tl-corner tl-br"></div>
+    <div class="tl-thumb-wrap">
+      <img class="tl-thumb" id="infoThumb" src="" alt=""/>
+      <div class="tl-scanline"></div>
+      <span class="tl-dur" id="infoDur"></span>
+      <span class="tl-locked">TARGET LOCKED</span>
+    </div>
+    <div class="tl-data">
+      <div class="tl-title" id="infoTitle"></div>
+      <div class="tl-channel" id="infoChannel"></div>
+      <div class="tl-tags" id="infoTags"></div>
+    </div>
+  </div>
+
+  <!-- A: URL -->
+  <div class="dash-section">
+    <div class="ds-hdr">
+      <span class="ds-label">A · TARGET COORDINATES</span>
+      <div class="ds-actions">
+        <button class="cockpit-btn-sm" id="grabTabBtn">⌖ TAB</button>
+        <button class="cockpit-btn-sm" id="pasteBtn">⎘ PASTE</button>
+        <button class="cockpit-btn-fire" id="scanInfoBtn">SCAN</button>
+      </div>
+    </div>
+    <div class="url-cockpit">
+      <span class="url-prefix">URL://</span>
+      <input type="text" id="urlInput" class="url-cockpit-input" placeholder="youtube.com/watch?v=..." spellcheck="false"/>
+    </div>
+  </div>
+
+  <!-- B: WEAPON MODE -->
+  <div class="dash-section tight">
+    <div class="ds-hdr">
+      <span class="ds-label">B · WEAPON MODE</span>
+      <span class="wm-active-label" id="wmActiveLabel">VIDEO EXTRACTION</span>
+    </div>
+    <div class="weapon-modes">
+      <button class="wm-btn active" data-mode="video"><span class="wm-icon">▶</span><span class="wm-name">VIDEO</span><span class="wm-sub">MP4/MKV</span></button>
+      <button class="wm-btn" data-mode="audio"><span class="wm-icon">♪</span><span class="wm-name">AUDIO</span><span class="wm-sub">MP3/FLAC</span></button>
+      <button class="wm-btn" data-mode="playlist"><span class="wm-icon">≡</span><span class="wm-name">MULTI</span><span class="wm-sub">PLAYLIST</span></button>
+      <button class="wm-btn" data-mode="subs"><span class="wm-icon">✎</span><span class="wm-name">SUBS</span><span class="wm-sub">SRT/VTT</span></button>
+    </div>
+  </div>
+
+  <!-- CONTROL BAR -->
+  <div class="ctrl-bar">
+    <button class="ctrl-bar-btn" data-panel="overlay-format">
+      <span class="cb-icon">▦</span>
+      <span class="cb-label">FORMAT</span>
+      <span class="cb-dot" id="cbdot-format"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-postproc">
+      <span class="cb-icon">⚙</span>
+      <span class="cb-label">POST-PROC</span>
+      <span class="cb-dot" id="cbdot-postproc"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-network">
+      <span class="cb-icon">◎</span>
+      <span class="cb-label">NETWORK</span>
+      <span class="cb-dot" id="cbdot-network"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-tfc">
+      <span class="cb-icon">✦</span>
+      <span class="cb-label">FLIGHT CTL</span>
+      <span class="cb-dot" id="cbdot-tfc"></span>
+    </button>
+  </div>
+
+  <!-- LAUNCH CONSOLE -->
+  <div class="launch-console">
+    <div class="lc-left"><button class="lc-queue-btn" id="addQueueBtn"><span class="lc-q-icon">▤</span><span>QUEUE</span></button></div>
+    <div class="lc-right">
+      <button class="lc-fire-btn" id="deployBtn">
+        <span class="lc-fire-top">FIRE</span>
+        <span class="lc-fire-main" id="deployLabel">EXECUTE</span>
+        <span class="lc-fire-bot">MISSION</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVE OPERATION — BOTTOM DRAWER -->
+  <div class="drawer-root" id="activeJob" style="display:none">
+
+    <!-- STRIP: always visible, shows key stats + pull handle -->
+    <div class="drawer-strip" id="drawerStrip">
+      <button class="drawer-handle" id="drawerHandle">
+        <div class="dh-line"></div>
+        <span class="dh-label">
+          <span class="dh-dot" id="dhDot"></span>
+          ACTIVE OP
+        </span>
+        <div class="dh-line"></div>
+        <span class="dh-chevron" id="dhChevron">▲</span>
+      </button>
+      <div class="drawer-stat-bar">
+        <div class="dsb-item">
+          <span class="dsb-lbl">PROGRESS</span>
+          <span class="dsb-val" id="progPct">0%</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item">
+          <span class="dsb-lbl">SPEED</span>
+          <span class="dsb-val" id="gSpeed">—</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item">
+          <span class="dsb-lbl">ETA</span>
+          <span class="dsb-val" id="gEta">—</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item">
+          <span class="dsb-lbl">SIZE</span>
+          <span class="dsb-val" id="gSize">—</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item dsb-abort">
+          <button class="abort-btn" id="cancelJobBtn">■</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL PANEL: slides up on handle click -->
+    <div class="drawer-panel" id="drawerPanel">
+
+      <!-- header row inside panel -->
+      <div class="ops-header">
+        <div class="ops-hdr-left">
+          <span class="ops-tag">ACTIVE OP</span>
+          <span class="ops-jobid" id="jobTitleLine"></span>
+          <span class="retry-badge" id="retryBadge" style="display:none"></span>
+        </div>
+        <span class="gd-val" id="jobStats">STANDBY</span>
+      </div>
+
+      <!-- DOWNLOAD PHASE -->
+      <div id="dlPhase">
+        <!-- runway gauge full width -->
+        <div class="dp-gauge-wrap">
+          <div class="runway-gauge" id="runwayGauge">
+            <div class="rw-pct-row">
+              <span class="rw-pct" id="rwPctFull">0%</span>
+              <span class="rw-state" id="sgLabel">STANDBY</span>
+            </div>
+            <div class="rw-bar-track">
+              <div class="rw-bar-fill" id="rwBarFill"></div>
+              <div class="rw-bar-pulse" id="rwBarPulse"></div>
+            </div>
+            <div class="rw-dots" id="rwDots"></div>
+          </div>
+        </div>
+
+        <div class="wave-wrap">
+          <div class="wave-header">
+            <span class="wave-label">BANDWIDTH</span>
+            <span class="wave-peak" id="graphPeak"></span>
+          </div>
+          <canvas id="speedGraph" class="speed-graph" width="388" height="44"></canvas>
+        </div>
+        <div class="tac-log-header"><span class="ds-label">TACTICAL LOG</span></div>
+        <div class="tac-log" id="logTerminal"></div>
+      </div>
+
+      <!-- POST-PROCESSING PHASE — tape deck -->
+      <div id="ppPhase" style="display:none">
+        <div class="tape-deck">
+          <div class="td-reel-wrap">
+            <canvas id="reelL" class="td-reel" width="64" height="64"></canvas>
+            <div class="td-reel-lbl">SOURCE</div>
+          </div>
+          <div class="td-center">
+            <div class="td-tag">POST-PROCESSING</div>
+            <div class="td-filename" id="ppFilename">—</div>
+            <div class="td-step" id="ppStep">INITIALISING...</div>
+            <div class="td-tape-track">
+              <div class="td-tape-line" id="tdTapeLine"></div>
+            </div>
+            <div class="td-tool" id="ppTool">ffmpeg</div>
+          </div>
+          <div class="td-reel-wrap">
+            <canvas id="reelR" class="td-reel" width="64" height="64"></canvas>
+            <div class="td-reel-lbl">OUTPUT</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /drawer-panel -->
+  </div><!-- /drawer-root -->
+
+  <div id="resultBanner"></div>
+
+  <!-- ══════════════════════════════════════
+       OVERLAY PANELS  (slide up from bottom)
+  ═══════════════════════════════════════ -->
+
+  <!-- OVERLAY: FORMAT -->
+  <div class="ctrl-overlay" id="overlay-format">
+    <div class="overlay-hdr">
+      <span class="ds-label">FORMAT SYSTEMS</span>
+      <button class="overlay-close" data-panel="overlay-format">✕</button>
+    </div>
+
+    <!-- video format content -->
+    <div class="mode-panel active" id="panel-video">
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">C · VIDEO FORMAT</span></div>
+        <div class="triple-grid">
+          <div class="param-block"><div class="pb-label">RESOLUTION</div>
+            <div class="pb-row">
+              <select class="cpit-sel" id="videoFormatSel">
+                <option value="best">AUTO BEST</option>
+                <option value="bestvideo[height<=2160]+bestaudio">4K</option>
+                <option value="bestvideo[height<=1080]+bestaudio">1080p</option>
+                <option value="bestvideo[height<=720]+bestaudio">720p</option>
+                <option value="bestvideo[height<=480]+bestaudio">480p</option>
+                <option value="bestvideo[height<=360]+bestaudio">360p</option>
+                <option value="custom">MANUAL</option>
+              </select>
+              <button class="cockpit-btn-sm" id="loadVideoFormatsBtn">↺</button>
+            </div>
+          </div>
+          <div class="param-block"><div class="pb-label">CONTAINER</div>
+            <select class="cpit-sel" id="videoContainerSel">
+              <option value="mp4">MP4</option><option value="mkv">MKV</option>
+              <option value="webm">WEBM</option><option value="avi">AVI</option><option value="mov">MOV</option>
+            </select>
+          </div>
+          <div class="param-block"><div class="pb-label">VIDEO CODEC</div>
+            <select class="cpit-sel" id="videoCodecPref">
+              <option value="">AUTO</option><option value="avc1">H.264</option>
+              <option value="vp9">VP9</option><option value="av01">AV1</option><option value="hvc1">H.265</option>
+            </select>
+          </div>
+        </div>
+        <div class="custom-row" id="customFormatRow" style="display:none">
+          <div class="pb-label">MANUAL FORMAT STRING</div>
+          <input type="text" class="url-cockpit-input" id="customFormatInput" placeholder="e.g. 137+140"/>
+        </div>
+      </div>
+    </div>
+
+    <!-- audio format content -->
+    <div class="mode-panel" id="panel-audio">
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">C · AUDIO FORMAT</span></div>
+        <div class="triple-grid">
+          <div class="param-block"><div class="pb-label">CODEC</div>
+            <select class="cpit-sel" id="audioCodecSel">
+              <option value="mp3">MP3</option><option value="aac">AAC</option>
+              <option value="opus">OPUS</option><option value="flac">FLAC</option>
+              <option value="wav">WAV</option><option value="m4a">M4A</option>
+            </select>
+          </div>
+          <div class="param-block"><div class="pb-label">BITRATE</div>
+            <select class="cpit-sel" id="audioQualSel">
+              <option value="0">AUTO</option><option value="128">128K</option>
+              <option value="192">192K</option><option value="256">256K</option><option value="320">320K</option>
+            </select>
+          </div>
+          <div class="param-block"><div class="pb-label">SAMPLE RATE</div>
+            <select class="cpit-sel" id="audioSampleRate">
+              <option value="">AUTO</option><option value="44100">44.1 KHz</option>
+              <option value="48000">48 KHz</option><option value="96000">96 KHz</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- playlist format content -->
+    <div class="mode-panel" id="panel-playlist">
+
+      <!-- PARAMS ROW -->
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">C · MULTI-TARGET PARAMS</span></div>
+        <div class="triple-grid">
+          <div class="param-block"><div class="pb-label">START INDEX</div>
+            <input type="number" class="cpit-num" id="plStart" placeholder="1" min="1"/>
+          </div>
+          <div class="param-block"><div class="pb-label">END INDEX</div>
+            <input type="number" class="cpit-num" id="plEnd" placeholder="END" min="1"/>
+          </div>
+          <div class="param-block"><div class="pb-label">FORMAT</div>
+            <select class="cpit-sel" id="plFormatSel">
+              <option value="best">BEST</option>
+              <option value="bestaudio">AUDIO ONLY</option>
+              <option value="bestvideo[height<=1080]+bestaudio">1080p</option>
+              <option value="bestvideo[height<=720]+bestaudio">720p</option>
+              <option value="bestvideo[height<=480]+bestaudio">480p</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- PLAYLIST PREVIEW -->
+      <div class="dash-section">
+        <div class="ds-hdr">
+          <span class="ds-label">PLAYLIST RECON</span>
+          <div class="ds-actions">
+            <span class="pl-counter" id="plSelectedCount"></span>
+            <button class="cockpit-btn-sm" id="plSelectAllBtn" style="display:none">ALL</button>
+            <button class="cockpit-btn-sm" id="plDeselectAllBtn" style="display:none">NONE</button>
+            <button class="cockpit-btn-fire" id="plLoadBtn">LOAD TARGETS</button>
+          </div>
+        </div>
+
+        <!-- Loading state -->
+        <div class="pl-loading" id="plLoading" style="display:none">
+          <div class="pl-loading-bar"><div class="pl-loading-fill" id="plLoadingFill"></div></div>
+          <div class="pl-loading-txt" id="plLoadingTxt">SCANNING PLAYLIST...</div>
+        </div>
+
+        <!-- Video list -->
+        <div class="pl-list" id="plList" style="display:none">
+          <!-- filled by JS -->
+        </div>
+
+        <!-- Empty state -->
+        <div class="pl-empty" id="plEmpty">PASTE URL ABOVE → LOAD TARGETS TO PREVIEW</div>
+      </div>
+
+      <!-- PER-VIDEO PROGRESS (shown during download) -->
+      <div class="pl-progress-panel" id="plProgressPanel" style="display:none">
+        <div class="ds-hdr">
+          <span class="ds-label">EXTRACTION PROGRESS</span>
+          <span class="pl-prog-summary" id="plProgSummary">0 / 0</span>
+        </div>
+        <div class="pl-prog-list" id="plProgList"></div>
+      </div>
+
+    </div>
+
+    <!-- subs format content -->
+    <div class="mode-panel" id="panel-subs">
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">C · SUBTITLE EXTRACTION</span></div>
+        <div class="triple-grid">
+          <div class="param-block"><div class="pb-label">LANGUAGE</div>
+            <select class="cpit-sel" id="subsLangSel">
+              <option value="en">ENGLISH</option><option value="ar">ARABIC</option>
+              <option value="fr">FRENCH</option><option value="es">SPANISH</option>
+              <option value="de">GERMAN</option><option value="ja">JAPANESE</option>
+              <option value="zh">CHINESE</option><option value="all">ALL</option>
+            </select>
+          </div>
+          <div class="param-block"><div class="pb-label">FORMAT</div>
+            <select class="cpit-sel" id="subsFormatSel">
+              <option value="srt">SRT</option><option value="vtt">VTT</option>
+              <option value="ass">ASS</option><option value="json3">JSON3</option>
+            </select>
+          </div>
+          <div class="param-block"><div class="pb-label">SOURCE</div>
+            <select class="cpit-sel" id="subsSourceSel">
+              <option value="manual">MANUAL ONLY</option>
+              <option value="auto" selected>INCLUDE AUTO</option>
+              <option value="auto_only">AUTO ONLY</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /overlay-format -->
+
+  <!-- OVERLAY: POST-PROC -->
+  <div class="ctrl-overlay" id="overlay-postproc">
+    <div class="overlay-hdr">
+      <span class="ds-label">POST-PROCESSING SYSTEMS</span>
+      <button class="overlay-close" data-panel="overlay-postproc">✕</button>
+    </div>
+
+    <!-- video post-proc -->
+    <div class="mode-panel active" id="pp-panel-video">
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">D · VIDEO POST-PROCESSING</span></div>
+        <div class="switch-grid">
+          <div class="sw-group"><div class="sw-group-label">MEDIA EMBEDDING</div>
+            <label class="sw-label"><span class="sw-led" id="led-embedThumbChk"></span><input type="checkbox" id="embedThumbChk" class="sw-chk"/><span>EMBED THUMBNAIL</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-embedSubsChk"></span><input type="checkbox" id="embedSubsChk" class="sw-chk"/><span>EMBED SUBTITLES</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-embedChapChk"></span><input type="checkbox" id="embedChapChk" class="sw-chk"/><span>EMBED CHAPTERS</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-writeMetaVideoChk"></span><input type="checkbox" id="writeMetaVideoChk" class="sw-chk" checked/><span>WRITE METADATA</span></label>
+          </div>
+          <div class="sw-group"><div class="sw-group-label">CONTENT FILTER</div>
+            <label class="sw-label"><span class="sw-led" id="led-sponsorblockChk"></span><input type="checkbox" id="sponsorblockChk" class="sw-chk"/><span>SKIP SPONSORS</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-skipIntroChk"></span><input type="checkbox" id="skipIntroChk" class="sw-chk"/><span>SKIP INTROS</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-skipOutroChk"></span><input type="checkbox" id="skipOutroChk" class="sw-chk"/><span>SKIP OUTROS</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-skipSelfPromoChk"></span><input type="checkbox" id="skipSelfPromoChk" class="sw-chk"/><span>SKIP SELF-PROMO</span></label>
+          </div>
+          <div class="sw-group"><div class="sw-group-label">OUTPUT FLAGS</div>
+            <label class="sw-label"><span class="sw-led" id="led-keepOrigChk"></span><input type="checkbox" id="keepOrigChk" class="sw-chk"/><span>KEEP ORIGINAL</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-noOverwriteChk"></span><input type="checkbox" id="noOverwriteChk" class="sw-chk" checked/><span>NO OVERWRITE</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-addDateChk"></span><input type="checkbox" id="addDateChk" class="sw-chk"/><span>ADD DATE PREFIX</span></label>
+            <label class="sw-label"><span class="sw-led" id="led-restrictFnChk"></span><input type="checkbox" id="restrictFnChk" class="sw-chk" checked/><span>RESTRICT FILENAME</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- audio post-proc -->
+    <div class="mode-panel" id="pp-panel-audio">
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">D · AUDIO POST-PROCESSING</span></div>
+        <div class="switch-grid">
+          <div class="sw-group"><div class="sw-group-label">TAGGING</div>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="embedThumbAudioChk" class="sw-chk"/><span>EMBED THUMBNAIL</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="writeMetaChk" class="sw-chk" checked/><span>WRITE METADATA</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="writeLyricsChk" class="sw-chk"/><span>FETCH LYRICS</span></label>
+          </div>
+          <div class="sw-group"><div class="sw-group-label">PROCESSING</div>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="audioNormChk" class="sw-chk"/><span>NORMALIZE AUDIO</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="audioSplitChk" class="sw-chk"/><span>SPLIT CHAPTERS</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="audioKeepOrigChk" class="sw-chk"/><span>KEEP ORIGINAL</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- playlist post-proc -->
+    <div class="mode-panel" id="pp-panel-playlist">
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">D · PLAYLIST CONTROL</span></div>
+        <div class="switch-grid">
+          <div class="sw-group"><div class="sw-group-label">ORDER</div>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="plReverseChk" class="sw-chk"/><span>REVERSE ORDER</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="plRandomChk" class="sw-chk"/><span>RANDOM ORDER</span></label>
+          </div>
+          <div class="sw-group"><div class="sw-group-label">FILES</div>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="plFolderChk" class="sw-chk" checked/><span>SUBFOLDER</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="plIndexChk" class="sw-chk" checked/><span>INDEX PREFIX</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="plSkipExistChk" class="sw-chk" checked/><span>SKIP EXISTING</span></label>
+          </div>
+          <div class="sw-group"><div class="sw-group-label">THROTTLE</div>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="plSleepChk" class="sw-chk"/><span>SLEEP BETWEEN</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="plContinueChk" class="sw-chk" checked/><span>CONTINUE ON ERR</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- subs post-proc -->
+    <div class="mode-panel" id="pp-panel-subs">
+      <div class="dash-section">
+        <div class="ds-hdr"><span class="ds-label">D · SUBTITLE OPTIONS</span></div>
+        <div class="switch-grid">
+          <div class="sw-group"><div class="sw-group-label">OPTIONS</div>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="autoSubsChk" class="sw-chk" checked/><span>AUTO-GENERATED</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="subsOnlyChk" class="sw-chk"/><span>SUBS ONLY (NO VIDEO)</span></label>
+            <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="subsClearHtmlChk" class="sw-chk" checked/><span>STRIP HTML TAGS</span></label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /overlay-postproc -->
+
+  <!-- OVERLAY: NETWORK -->
+  <div class="ctrl-overlay" id="overlay-network">
+    <div class="overlay-hdr">
+      <span class="ds-label">NETWORK + OUTPUT PARAMS</span>
+      <button class="overlay-close" data-panel="overlay-network">✕</button>
+    </div>
+
+    <div class="dash-section">
+      <div class="ds-hdr"><span class="ds-label">E · VIDEO NETWORK PARAMS</span></div>
+      <div class="triple-grid">
+        <div class="param-block"><div class="pb-label">SUB LANGUAGE</div>
+          <select class="cpit-sel" id="videoSubLang">
+            <option value="">NONE</option><option value="en">EN</option>
+            <option value="ar">AR</option><option value="fr">FR</option><option value="all">ALL</option>
+          </select>
+        </div>
+        <div class="param-block"><div class="pb-label">FRAGMENT THREADS</div>
+          <select class="cpit-sel" id="fragThreadsSel">
+            <option value="1">1× SAFE</option><option value="4" selected>4× DEFAULT</option>
+            <option value="8">8× FAST</option><option value="16">16× MAX</option>
+          </select>
+        </div>
+        <div class="param-block"><div class="pb-label">SLEEP (S)</div>
+          <input type="number" class="cpit-num" id="sleepIntervalInput" value="0" min="0" max="30"/>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-section">
+      <div class="ds-hdr"><span class="ds-label">F1 · NETWORK + SECURITY</span></div>
+      <div class="switch-grid">
+        <div class="sw-group"><div class="sw-group-label">AUTH</div>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="cookieChkInline" class="sw-chk"/><span>BROWSER COOKIES</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="geoBypassChk" class="sw-chk"/><span>GEO BYPASS</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="noCheckCertChk" class="sw-chk"/><span>SKIP TLS CHECK</span></label>
+        </div>
+        <div class="sw-group"><div class="sw-group-label">PROTOCOL</div>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="ipv4Chk" class="sw-chk"/><span>FORCE IPv4</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="ipv6Chk" class="sw-chk"/><span>FORCE IPv6</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="resumeChk" class="sw-chk" checked/><span>RESUME PARTIAL</span></label>
+        </div>
+        <div class="sw-group"><div class="sw-group-label">ERRORS</div>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="ignoreErrorsChk" class="sw-chk" checked/><span>IGNORE ERRORS</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="abortOnUnavailChk" class="sw-chk"/><span>ABORT UNAVAIL</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="simulateChk" class="sw-chk"/><span>DRY RUN</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-section">
+      <div class="ds-hdr"><span class="ds-label">F2 · OUTPUT CONTROL</span></div>
+      <div class="switch-grid">
+        <div class="sw-group"><div class="sw-group-label">WRITE</div>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="writeDescChk" class="sw-chk"/><span>DESCRIPTION</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="writeThumbChk" class="sw-chk"/><span>THUMBNAIL FILE</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="archiveChk" class="sw-chk"/><span>ARCHIVE FILE</span></label>
+        </div>
+        <div class="sw-group"><div class="sw-group-label">LOGGING</div>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="verboseChk" class="sw-chk"/><span>VERBOSE LOG</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="printJsonChk" class="sw-chk"/><span>PRINT JSON</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="writeAnnoChk" class="sw-chk"/><span>ANNOTATIONS</span></label>
+        </div>
+        <div class="sw-group"><div class="sw-group-label">POST-DOWNLOAD</div>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="notifyChkInline" class="sw-chk" checked/><span>NOTIFY ON DONE</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="autoOpenChkInline" class="sw-chk"/><span>OPEN FOLDER</span></label>
+          <label class="sw-label"><span class="sw-led"></span><input type="checkbox" id="addDateChk" class="sw-chk"/><span>DATE PREFIX</span></label>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /overlay-network -->
+
+  <!-- OVERLAY: TFC -->
+  <div class="ctrl-overlay" id="overlay-tfc">
+    <div class="overlay-hdr">
+      <span class="ds-label">G · TACTICAL FLIGHT CONTROLS</span>
+      <button class="overlay-close" data-panel="overlay-tfc">✕</button>
+    </div>
+
+    <div class="tfc-panel">
+
+      <div class="tfc-row">
+        <div class="tfc-label-col">
+          <div class="tfc-name">EXTRACTION MODE</div>
+          <div class="tfc-sub">speed vs quality vs stealth</div>
+        </div>
+        <div class="tfc-control-col">
+          <div class="seg3" id="extractionMode">
+            <button class="seg3-btn" data-val="fast"><span class="seg3-icon">⚡</span><span class="seg3-name">FAST</span><span class="seg3-hint">no merge</span></button>
+            <button class="seg3-btn active" data-val="standard"><span class="seg3-icon">◈</span><span class="seg3-name">STANDARD</span><span class="seg3-hint">best+ffmpeg</span></button>
+            <button class="seg3-btn" data-val="stealth"><span class="seg3-icon">▲</span><span class="seg3-name">STEALTH</span><span class="seg3-hint">slow+sleep</span></button>
+          </div>
+          <div class="tfc-readout" id="extractionReadout">STANDARD — best quality + ffmpeg merge</div>
+        </div>
+      </div>
+
+      <div class="tfc-row">
+        <div class="tfc-label-col">
+          <div class="tfc-name">QUEUE FIRE MODE</div>
+          <div class="tfc-sub">sequential vs parallel</div>
+        </div>
+        <div class="tfc-control-col">
+          <div class="fire-mode-wrap">
+            <div class="fire-mode-toggle" id="fireModeToggle">
+              <button class="fmt-btn active" data-val="sequential"><span class="fmt-icon">▶</span><span class="fmt-label">SEQ</span></button>
+              <div class="fmt-divider"></div>
+              <button class="fmt-btn" data-val="parallel"><span class="fmt-icon">▶▶</span><span class="fmt-label">PAR</span></button>
+            </div>
+            <div class="par-threads" id="parThreadsWrap" style="display:none">
+              <span class="tfc-sub">THREADS</span>
+              <div class="thread-btns" id="threadBtns">
+                <button class="thread-btn active" data-n="2">2</button>
+                <button class="thread-btn" data-n="3">3</button>
+                <button class="thread-btn" data-n="4">4</button>
+              </div>
+            </div>
+          </div>
+          <div class="tfc-readout" id="fireModeReadout">SEQUENTIAL — one job at a time, full bandwidth</div>
+        </div>
+      </div>
+
+      <div class="tfc-row">
+        <div class="tfc-label-col">
+          <div class="tfc-name">RETRY PRESSURE</div>
+          <div class="tfc-sub">max attempts on failure</div>
+        </div>
+        <div class="tfc-control-col">
+          <div class="knob-assembly">
+            <canvas id="retryKnob" width="64" height="64" class="retry-knob-canvas"></canvas>
+            <div class="knob-val-display">
+              <span class="knob-val" id="retryKnobVal">3</span>
+              <span class="knob-unit">RETRIES</span>
+            </div>
+            <div class="knob-arrows">
+              <button class="knob-arr" id="retryDown">◀</button>
+              <button class="knob-arr" id="retryUp">▶</button>
+            </div>
+          </div>
+          <div class="tfc-readout" id="retryReadout">3 ATTEMPTS — standard recovery</div>
+        </div>
+      </div>
+
+      <div class="tfc-row">
+        <div class="tfc-label-col">
+          <div class="tfc-name">AUTO-QUEUE DETECT</div>
+          <div class="tfc-sub">route playlists to queue</div>
+        </div>
+        <div class="tfc-control-col">
+          <div class="flip-assembly">
+            <div class="flip-toggle" id="autoQueueToggle" data-state="off">
+              <div class="flip-track"><div class="flip-thumb"></div></div>
+              <div class="flip-labels">
+                <span class="flip-lbl-off">OFF</span>
+                <span class="flip-lbl-on">ON</span>
+              </div>
+            </div>
+            <div class="flip-indicator" id="autoQueueIndicator">
+              <span class="fi-dot off"></span>
+              <span class="fi-text" id="autoQueueStatus">DISABLED</span>
+            </div>
+          </div>
+          <div class="tfc-readout" id="autoQueueReadout">Playlist URLs go to single download</div>
+        </div>
+      </div>
+
+      <div class="tfc-row">
+        <div class="tfc-label-col">
+          <div class="tfc-name">ABORT GUARD</div>
+          <div class="tfc-sub">kill all active jobs</div>
+        </div>
+        <div class="tfc-control-col">
+          <div class="abort-guard-wrap">
+            <button class="abort-guard-btn" id="abortGuardBtn" data-state="idle">
+              <span class="ag-top">PRESS TO</span>
+              <span class="ag-main" id="abortGuardLabel">ARM</span>
+              <span class="ag-bot" id="abortGuardSub">all jobs protected</span>
+            </button>
+            <div class="abort-guard-timer" id="abortGuardTimer" style="display:none">
+              <div class="ag-timer-bar" id="agTimerBar"></div>
+            </div>
+          </div>
+          <div class="tfc-readout" id="abortGuardReadout">STANDBY — no jobs will be cancelled</div>
+        </div>
+      </div>
+
+    </div><!-- /tfc-panel -->
+  </div><!-- /overlay-tfc -->
+
+</div><!-- /tab-download -->
+
+<!-- TAB: OPS -->
+<div class="tab-panel" id="tab-jobs">
+  <div class="ops-topbar">
+    <span class="ds-label" style="margin:0">OPERATIONS CENTER</span>
+    <div style="display:flex;gap:6px">
+      <button class="cockpit-btn-sm" id="refreshJobsBtn">↺ SYNC</button>
+      <button class="cockpit-btn-sm danger" id="abortAllBtn">■ ABORT ALL</button>
+    </div>
+  </div>
+  <div class="master-instruments">
+    <div class="mi-gauge"><div class="mi-val" id="jstatActive">0</div><div class="mi-lbl">ACTIVE</div><div class="mi-bar"><div class="mi-fill active-fill" id="miFillActive"></div></div></div>
+    <div class="mi-sep"></div>
+    <div class="mi-gauge"><div class="mi-val green" id="jstatDone">0</div><div class="mi-lbl">DONE</div><div class="mi-bar"><div class="mi-fill done-fill" id="miFillDone"></div></div></div>
+    <div class="mi-sep"></div>
+    <div class="mi-gauge"><div class="mi-val red" id="jstatFailed">0</div><div class="mi-lbl">FAILED</div><div class="mi-bar"><div class="mi-fill fail-fill" id="miFillFailed"></div></div></div>
+    <div class="mi-sep"></div>
+    <div class="mi-gauge wide"><div class="mi-val amber" id="jstatSpeed">—</div><div class="mi-lbl">COMBINED SPEED</div></div>
+  </div>
+  <div class="sec-hdr"><span>◈ ACTIVE EXTRACTIONS</span><span class="sec-count" id="activeCount">0</span></div>
+  <div id="activeDownloadsList"><div class="empty-ops">NO ACTIVE OPERATIONS</div></div>
+  <div class="sec-hdr">
+    <span>✓ COMPLETED</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="sec-count" id="completedCount">0</span>
+      <button class="cockpit-btn-sm danger" id="clearCompletedBtn">CLEAR</button>
+    </div>
+  </div>
+  <div id="completedDownloadsList"><div class="empty-ops">NO COMPLETED OPERATIONS</div></div>
+</div>
+
+<!-- TAB: QUEUE -->
+<div class="tab-panel" id="tab-queue">
+  <div class="ops-topbar">
+    <span class="ds-label" style="margin:0">MISSION QUEUE</span>
+    <div style="display:flex;gap:6px">
+      <button class="cockpit-btn-sm" id="batchImportBtn">⊞ BATCH</button>
+      <button class="cockpit-btn-sm" id="runQueueBtn">▶ LAUNCH ALL</button>
+      <button class="cockpit-btn-sm danger" id="clearQueueBtn">■ PURGE</button>
+    </div>
+  </div>
+
+  <!-- BATCH IMPORT PANEL (hidden by default) -->
+  <div class="batch-panel" id="batchPanel" style="display:none">
+    <div class="ds-hdr">
+      <span class="ds-label">BATCH URL IMPORT</span>
+      <div class="ds-actions">
+        <select class="cpit-sel" id="batchModeSel" style="width:90px">
+          <option value="video">VIDEO</option>
+          <option value="audio">AUDIO</option>
+          <option value="playlist">MULTI</option>
+          <option value="subs">SUBS</option>
+        </select>
+        <button class="cockpit-btn-fire" id="batchAddBtn">ADD ALL</button>
+        <button class="cockpit-btn-sm" id="batchCancelBtn">✕</button>
+      </div>
+    </div>
+    <textarea class="batch-textarea" id="batchTextarea"
+      placeholder="Paste URLs here — one per line&#10;&#10;https://youtube.com/watch?v=...&#10;https://youtube.com/watch?v=...&#10;https://youtube.com/watch?v=..."></textarea>
+    <div class="batch-count" id="batchCount">0 URLs detected</div>
+  </div>
+
+  <div class="live-jobs-section" id="liveJobsSection" style="display:none">
+    <div class="sec-hdr"><span>▶ RUNNING</span></div>
+    <div id="liveJobsList"></div>
+  </div>
+  <div class="queue-list" id="queueList"><div class="empty-ops">QUEUE EMPTY — STANDBY</div></div>
+</div>
+
+<!-- TAB: INTEL -->
+<div class="tab-panel" id="tab-history">
+  <div class="ops-topbar">
+    <span class="ds-label" style="margin:0">MISSION INTEL LOG</span>
+    <button class="cockpit-btn-sm danger" id="clearHistoryBtn">■ WIPE</button>
+  </div>
+  <div class="history-list" id="historyList"><div class="empty-ops">NO INTEL RECORDED</div></div>
+</div>
+
+<!-- TAB: CONFIG -->
+<div class="tab-panel" id="tab-settings">
+  <div class="config-panel">
+
+    <!-- ── SECTION: PATHS ── -->
+    <div class="cfg-section-hdr">◈ PATHS</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">▶ VIDEO OUTPUT DIRECTORY</div>
+      <input type="text" class="url-cockpit-input" id="outputDirVideoInput" placeholder="~/Downloads/Prism/Video"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">♪ AUDIO OUTPUT DIRECTORY</div>
+      <input type="text" class="url-cockpit-input" id="outputDirAudioInput" placeholder="~/Downloads/Prism/Audio"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label" style="color:var(--tx-dim)">FALLBACK (PLAYLIST / SUBS)</div>
+      <input type="text" class="url-cockpit-input" id="outputDirInput" placeholder="~/Downloads/Prism"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">FFMPEG LOCATION (BLANK = AUTO-DETECT)</div>
+      <input type="text" class="url-cockpit-input" id="ffmpegPathInput" placeholder="/usr/bin/ffmpeg"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">ARCHIVE FILE (track downloaded URLs)</div>
+      <input type="text" class="url-cockpit-input" id="archiveFileInput" placeholder="~/Downloads/Prism/archive.txt"/>
+    </div>
+
+    <!-- ── SECTION: SERVER ── -->
+    <div class="cfg-section-hdr">◈ SERVER</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">SERVER PORT</div>
+        <input type="number" class="url-cockpit-input" id="serverPortInput" value="9191"/>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">SOCKET TIMEOUT (S)</div>
+        <input type="number" class="url-cockpit-input" id="socketTimeoutInput" value="30" min="5" max="300"/>
+      </div>
+    </div>
+
+    <!-- ── SECTION: DOWNLOAD ── -->
+    <div class="cfg-section-hdr">◈ DOWNLOAD</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">RATE LIMIT KB/S (0 = ∞)</div>
+        <input type="number" class="url-cockpit-input" id="rateLimitInput" value="0"/>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">CONCURRENT THREADS</div>
+        <div class="slider-cockpit">
+          <input type="range" id="concurrentSlider" min="1" max="5" value="1" class="cpit-slider"/>
+          <span class="cpit-slider-val" id="concurrentVal">1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">MIN FILESIZE</div>
+        <div class="cfg-input-unit">
+          <input type="number" class="url-cockpit-input" id="minFilesizeInput" value="0" min="0" placeholder="0"/>
+          <select class="cpit-sel cfg-unit-sel" id="minFilesizeUnit">
+            <option value="">OFF</option>
+            <option value="K">KB</option>
+            <option value="M">MB</option>
+            <option value="G">GB</option>
+          </select>
+        </div>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">MAX FILESIZE</div>
+        <div class="cfg-input-unit">
+          <input type="number" class="url-cockpit-input" id="maxFilesizeInput" value="0" min="0" placeholder="0"/>
+          <select class="cpit-sel cfg-unit-sel" id="maxFilesizeUnit">
+            <option value="">OFF</option>
+            <option value="K">KB</option>
+            <option value="M" selected>MB</option>
+            <option value="G">GB</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="cfg-block">
+      <div class="pb-label">FILENAME TEMPLATE</div>
+      <select class="cpit-sel" id="filenameTplSel" style="width:100%">
+        <option value="%(title)s.%(ext)s">TITLE.EXT</option>
+        <option value="%(uploader)s - %(title)s.%(ext)s">CHANNEL — TITLE.EXT</option>
+        <option value="%(upload_date)s - %(title)s.%(ext)s">DATE — TITLE.EXT</option>
+        <option value="%(playlist_index)s - %(title)s.%(ext)s">INDEX — TITLE.EXT</option>
+        <option value="%(upload_date)s %(uploader)s - %(title)s.%(ext)s">DATE CHANNEL — TITLE.EXT</option>
+        <option value="%(id)s.%(ext)s">VIDEO ID.EXT</option>
+      </select>
+    </div>
+
+    <!-- ── SECTION: RETRY ── -->
+    <div class="cfg-section-hdr">◈ RETRY POLICY</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">MAX RETRIES</div>
+        <select class="cpit-sel" id="maxRetriesSel">
+          <option value="0">NONE</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+          <option value="3" selected>3×</option>
+          <option value="5">5×</option>
+          <option value="10">10×</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">RETRY DELAY (S)</div>
+        <input type="number" class="url-cockpit-input" id="retryWaitInput" value="5" min="1" max="120"/>
+      </div>
+    </div>
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">FRAGMENT RETRIES</div>
+        <select class="cpit-sel" id="fragRetriesSel">
+          <option value="3">3×</option>
+          <option value="5">5×</option>
+          <option value="10" selected>10×</option>
+          <option value="infinite">∞ INFINITE</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">RETRY ON HTTP ERRORS</div>
+        <input type="text" class="url-cockpit-input" id="retryHttpCodesInput" placeholder="403,429,500,503"/>
+      </div>
+    </div>
+
+    <!-- ── SECTION: NETWORK ── -->
+    <div class="cfg-section-hdr">◈ NETWORK</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">PROXY URL (blank = none)</div>
+      <input type="text" class="url-cockpit-input" id="proxyInput" placeholder="socks5://127.0.0.1:9050 or http://..."/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">USER-AGENT (blank = default)</div>
+      <select class="cpit-sel" id="userAgentSel" style="width:100%">
+        <option value="">DEFAULT (yt-dlp)</option>
+        <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">CHROME WINDOWS</option>
+        <option value="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36">CHROME MACOS</option>
+        <option value="Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0">FIREFOX LINUX</option>
+        <option value="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15">SAFARI IOS</option>
+        <option value="custom">CUSTOM...</option>
+      </select>
+    </div>
+    <div class="cfg-block" id="customUARow" style="display:none">
+      <div class="pb-label">CUSTOM USER-AGENT STRING</div>
+      <input type="text" class="url-cockpit-input" id="customUAInput" placeholder="Mozilla/5.0 ..."/>
+    </div>
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">SOURCE IP (bind)</div>
+        <input type="text" class="url-cockpit-input" id="sourceAddressInput" placeholder="0.0.0.0"/>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">GEO-BYPASS COUNTRY</div>
+        <input type="text" class="url-cockpit-input" id="geoBypassCountryInput" placeholder="US, MA, FR..."/>
+      </div>
+    </div>
+
+    <!-- ── SECTION: POST-PROCESSING ── -->
+    <div class="cfg-section-hdr">◈ POST-PROCESSING</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">THUMBNAIL FORMAT</div>
+        <select class="cpit-sel" id="thumbFormatSel">
+          <option value="">AUTO</option>
+          <option value="jpg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WEBP</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">SUBTITLE ENCODING</div>
+        <select class="cpit-sel" id="subEncodingSel">
+          <option value="">AUTO</option>
+          <option value="utf-8">UTF-8</option>
+          <option value="utf-16">UTF-16</option>
+          <option value="ascii">ASCII</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="writeInfoJsonChk" class="sw-chk"/><span>WRITE INFO JSON FILE</span></label>
+      <label class="sw-label"><input type="checkbox" id="keepVideoChk" class="sw-chk"/><span>KEEP VIDEO AFTER AUDIO EXTRACT</span></label>
+      <label class="sw-label"><input type="checkbox" id="addChaptersChk" class="sw-chk" checked/><span>ADD CHAPTERS TO METADATA</span></label>
+      <label class="sw-label"><input type="checkbox" id="splitChaptersChk" class="sw-chk"/><span>SPLIT FILE BY CHAPTERS</span></label>
+      <label class="sw-label"><input type="checkbox" id="remuxVideoChk" class="sw-chk"/><span>REMUX VIDEO WITHOUT RE-ENCODE</span></label>
+    </div>
+
+    <!-- ── SECTION: HISTORY ── -->
+    <div class="cfg-section-hdr">◈ HISTORY</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">MAX HISTORY ENTRIES</div>
+        <select class="cpit-sel" id="maxHistorySel">
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="200" selected>200</option>
+          <option value="500">500</option>
+          <option value="0">UNLIMITED</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">DUPLICATE CHECK</div>
+        <select class="cpit-sel" id="dupCheckSel">
+          <option value="none">DISABLED</option>
+          <option value="url" selected>BY URL</option>
+          <option value="title">BY TITLE</option>
+        </select>
+      </div>
+    </div>
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="clearHistOnStartChk" class="sw-chk"/><span>CLEAR HISTORY ON SERVER START</span></label>
+      <label class="sw-label"><input type="checkbox" id="skipIfInArchiveChk" class="sw-chk" checked/><span>SKIP IF IN ARCHIVE FILE</span></label>
+    </div>
+
+    <!-- ── SECTION: NOTIFICATIONS ── -->
+    <div class="cfg-section-hdr">◈ NOTIFICATIONS</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">DISCORD WEBHOOK URL</div>
+      <div class="pb-row" style="gap:6px">
+        <input type="text" class="url-cockpit-input" id="discordWebhookInput"
+          placeholder="https://discord.com/api/webhooks/..."/>
+        <button class="cockpit-btn-sm" id="testWebhookBtn">TEST</button>
+      </div>
+      <div style="font-size:8px;color:var(--tx-dim);margin-top:4px;letter-spacing:.04em">
+        Posts a message to Discord when a download completes
+      </div>
+    </div>
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="webhookOnCompleteChk" class="sw-chk" checked/><span>NOTIFY ON COMPLETE</span></label>
+      <label class="sw-label"><input type="checkbox" id="webhookOnErrorChk" class="sw-chk"/><span>NOTIFY ON ERROR</span></label>
+      <label class="sw-label"><input type="checkbox" id="webhookIncludeThumbChk" class="sw-chk" checked/><span>INCLUDE THUMBNAIL IN MESSAGE</span></label>
+    </div>
+
+    <!-- ── SECTION: AUTH / COOKIES ── -->
+    <div class="cfg-section-hdr">◈ AUTHENTICATION</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">COOKIE FILE (Netscape format)</div>
+      <div class="pb-row" style="gap:6px;flex-wrap:wrap">
+        <input type="text" class="url-cockpit-input" id="cookieFilePathInput"
+          placeholder="~/Downloads/Prism/cookies.txt" style="flex:1"/>
+        <button class="cockpit-btn-sm" id="importCookieBtn">⬆ IMPORT FROM BROWSER</button>
+      </div>
+      <div style="font-size:8px;color:var(--tx-dim);margin-top:4px;letter-spacing:.04em">
+        Unlocks age-restricted and member-only content
+      </div>
+    </div>
+    <div class="cfg-block" id="cookieImportStatus" style="display:none">
+      <div class="pb-label">IMPORT STATUS</div>
+      <div class="cookie-import-log" id="cookieImportLog"></div>
+    </div>
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="useCookieFileChk" class="sw-chk"/><span>USE COOKIE FILE FOR DOWNLOADS</span></label>
+    </div>
+
+    <!-- ── SECTION: INTERFACE ── -->
+    <div class="cfg-section-hdr">◈ INTERFACE</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">ACCENT COLOR</div>
+      <div class="accent-picker" id="accentPicker">
+        <button class="accent-swatch active" data-accent="red"    style="background:#cc1a0f" title="Red (default)"></button>
+        <button class="accent-swatch"        data-accent="amber"  style="background:#d4600a" title="Amber"></button>
+        <button class="accent-swatch"        data-accent="green"  style="background:#1a7a2a" title="Green"></button>
+        <button class="accent-swatch"        data-accent="blue"   style="background:#1a4a9a" title="Blue"></button>
+        <button class="accent-swatch"        data-accent="purple" style="background:#6a1a9a" title="Purple"></button>
+      </div>
+    </div>
+
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="notifyChk" class="sw-chk" checked/><span>DESKTOP NOTIFICATIONS ON COMPLETE</span></label>
+      <label class="sw-label"><input type="checkbox" id="autoOpenChk" class="sw-chk"/><span>AUTO-OPEN OUTPUT FOLDER AFTER DOWNLOAD</span></label>
+      <label class="sw-label"><input type="checkbox" id="cookieChk" class="sw-chk"/><span>USE BROWSER COOKIES (AGE-RESTRICTED)</span></label>
+      <label class="sw-label"><input type="checkbox" id="scanlineChk" class="sw-chk" checked/><span>SCANLINE OVERLAY EFFECT</span></label>
+    </div>
+
+    <!-- ── COMMIT ── -->
+    <div style="padding:10px 12px 0">
+      <button class="lc-fire-btn" id="saveSettingsBtn" style="width:100%">
+        <span class="lc-fire-main">COMMIT CONFIG</span>
+      </button>
+    </div>
+    <div class="settings-note" id="settingsNote"></div>
+
+  </div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

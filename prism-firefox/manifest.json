@@ -1,0 +1,21 @@
+{
+  "manifest_version": 2,
+  "name": "Prism",
+  "version": "1.0.0",
+  "description": "Prism — download YouTube videos, audio, playlists and subtitles.",
+  "icons": {
+    "48": "icons/icon48.png",
+    "96": "icons/icon96.png"
+  },
+  "browser_action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": { "48": "icons/icon48.png" },
+    "default_title": "Prism"
+  },
+  "permissions": ["activeTab","tabs","storage","clipboardRead"],
+  "content_security_policy": "script-src 'self'; object-src 'self'",
+  "background": {
+    "scripts": ["background.js"],
+    "persistent": false
+  }
+}
