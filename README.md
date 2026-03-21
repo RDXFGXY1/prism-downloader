@@ -2,7 +2,7 @@
 
 > **Blood Red Spec-Ops fighter cockpit UI. Local Python backend. Full yt-dlp power.**
 
-A browser extension for Firefox and Brave/Chrome that downloads YouTube videos and audio through a local Flask server running yt-dlp. No cloud. No tracking. Everything runs on your machine.
+**NOTE** : Im a bit lazy to write the full README file so this was made by Ai ( u may find mistakes in explanation)A browser extension for Firefox and Brave/Chrome that downloads YouTube videos and audio through a local Flask server running yt-dlp. No cloud. No tracking. Everything runs on your machine.
 
 ---
 
