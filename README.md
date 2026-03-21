@@ -359,7 +359,7 @@ sed 's/browser\.storage/chrome.storage/g; s/browser\.tabs/chrome.tabs/g; s/brows
 
 ## License
 
-MIT — do whatever you want with it.
+MIT
 
 ---
 
