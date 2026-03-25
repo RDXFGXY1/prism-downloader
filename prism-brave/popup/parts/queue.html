@@ -1,0 +1,38 @@
+<!-- TAB: QUEUE -->
+<div class="tab-panel" id="tab-queue">
+  <div class="ops-topbar">
+    <span class="ds-label" style="margin:0">MISSION QUEUE</span>
+    <div style="display:flex;gap:6px">
+      <button class="cockpit-btn-sm" id="batchImportBtn">⊞ BATCH</button>
+      <button class="cockpit-btn-sm" id="runQueueBtn">▶ LAUNCH ALL</button>
+      <button class="cockpit-btn-sm danger" id="clearQueueBtn">■ PURGE</button>
+    </div>
+  </div>
+
+  <!-- BATCH IMPORT PANEL (hidden by default) -->
+  <div class="batch-panel" id="batchPanel" style="display:none">
+    <div class="ds-hdr">
+      <span class="ds-label">BATCH URL IMPORT</span>
+      <div class="ds-actions">
+        <select class="cpit-sel" id="batchModeSel" style="width:90px">
+          <option value="video">VIDEO</option>
+          <option value="audio">AUDIO</option>
+          <option value="playlist">MULTI</option>
+          <option value="subs">SUBS</option>
+        </select>
+        <button class="cockpit-btn-fire" id="batchAddBtn">ADD ALL</button>
+        <button class="cockpit-btn-sm" id="batchCancelBtn">✕</button>
+      </div>
+    </div>
+    <textarea class="batch-textarea" id="batchTextarea"
+      placeholder="Paste URLs here — one per line&#10;&#10;https://youtube.com/watch?v=...&#10;https://youtube.com/watch?v=...&#10;https://youtube.com/watch?v=..."></textarea>
+    <div class="batch-count" id="batchCount">0 URLs detected</div>
+  </div>
+
+  <div class="live-jobs-section" id="liveJobsSection" style="display:none">
+    <div class="sec-hdr"><span>▶ RUNNING</span></div>
+    <div id="liveJobsList"></div>
+  </div>
+  <div class="queue-list" id="queueList"><div class="empty-ops">QUEUE EMPTY — STANDBY</div></div>
+</div>
+

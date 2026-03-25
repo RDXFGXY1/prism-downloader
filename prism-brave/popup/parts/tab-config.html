@@ -1,0 +1,299 @@
+<div class="tab-panel" id="tab-settings">
+  <div class="config-panel">
+
+    <!-- ── SECTION: PATHS ── -->
+    <div class="cfg-section-hdr">◈ PATHS</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">▶ VIDEO OUTPUT DIRECTORY</div>
+      <input type="text" class="url-cockpit-input" id="outputDirVideoInput" placeholder="~/Downloads/Prism/Video"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">♪ AUDIO OUTPUT DIRECTORY</div>
+      <input type="text" class="url-cockpit-input" id="outputDirAudioInput" placeholder="~/Downloads/Prism/Audio"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label" style="color:var(--tx-dim)">FALLBACK (PLAYLIST / SUBS)</div>
+      <input type="text" class="url-cockpit-input" id="outputDirInput" placeholder="~/Downloads/Prism"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">FFMPEG LOCATION (BLANK = AUTO-DETECT)</div>
+      <input type="text" class="url-cockpit-input" id="ffmpegPathInput" placeholder="/usr/bin/ffmpeg"/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">ARCHIVE FILE (track downloaded URLs)</div>
+      <input type="text" class="url-cockpit-input" id="archiveFileInput" placeholder="~/Downloads/Prism/archive.txt"/>
+    </div>
+
+    <!-- ── SECTION: SERVER ── -->
+    <div class="cfg-section-hdr">◈ SERVER</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">SERVER PORT</div>
+        <input type="number" class="url-cockpit-input" id="serverPortInput" value="9191"/>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">SOCKET TIMEOUT (S)</div>
+        <input type="number" class="url-cockpit-input" id="socketTimeoutInput" value="30" min="5" max="300"/>
+      </div>
+    </div>
+
+    <!-- ── SECTION: DOWNLOAD ── -->
+    <div class="cfg-section-hdr">◈ DOWNLOAD</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">RATE LIMIT KB/S (0 = ∞)</div>
+        <input type="number" class="url-cockpit-input" id="rateLimitInput" value="0"/>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">CONCURRENT THREADS</div>
+        <div class="slider-cockpit">
+          <input type="range" id="concurrentSlider" min="1" max="5" value="1" class="cpit-slider"/>
+          <span class="cpit-slider-val" id="concurrentVal">1</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">MIN FILESIZE</div>
+        <div class="cfg-input-unit">
+          <input type="number" class="url-cockpit-input" id="minFilesizeInput" value="0" min="0" placeholder="0"/>
+          <select class="cpit-sel cfg-unit-sel" id="minFilesizeUnit">
+            <option value="">OFF</option>
+            <option value="K">KB</option>
+            <option value="M">MB</option>
+            <option value="G">GB</option>
+          </select>
+        </div>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">MAX FILESIZE</div>
+        <div class="cfg-input-unit">
+          <input type="number" class="url-cockpit-input" id="maxFilesizeInput" value="0" min="0" placeholder="0"/>
+          <select class="cpit-sel cfg-unit-sel" id="maxFilesizeUnit">
+            <option value="">OFF</option>
+            <option value="K">KB</option>
+            <option value="M" selected>MB</option>
+            <option value="G">GB</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="cfg-block">
+      <div class="pb-label">FILENAME TEMPLATE</div>
+      <select class="cpit-sel" id="filenameTplSel" style="width:100%">
+        <option value="%(title)s.%(ext)s">TITLE.EXT</option>
+        <option value="%(uploader)s - %(title)s.%(ext)s">CHANNEL — TITLE.EXT</option>
+        <option value="%(upload_date)s - %(title)s.%(ext)s">DATE — TITLE.EXT</option>
+        <option value="%(playlist_index)s - %(title)s.%(ext)s">INDEX — TITLE.EXT</option>
+        <option value="%(upload_date)s %(uploader)s - %(title)s.%(ext)s">DATE CHANNEL — TITLE.EXT</option>
+        <option value="%(id)s.%(ext)s">VIDEO ID.EXT</option>
+      </select>
+    </div>
+
+    <!-- ── SECTION: RETRY ── -->
+    <div class="cfg-section-hdr">◈ RETRY POLICY</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">MAX RETRIES</div>
+        <select class="cpit-sel" id="maxRetriesSel">
+          <option value="0">NONE</option>
+          <option value="1">1×</option>
+          <option value="2">2×</option>
+          <option value="3" selected>3×</option>
+          <option value="5">5×</option>
+          <option value="10">10×</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">RETRY DELAY (S)</div>
+        <input type="number" class="url-cockpit-input" id="retryWaitInput" value="5" min="1" max="120"/>
+      </div>
+    </div>
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">FRAGMENT RETRIES</div>
+        <select class="cpit-sel" id="fragRetriesSel">
+          <option value="3">3×</option>
+          <option value="5">5×</option>
+          <option value="10" selected>10×</option>
+          <option value="infinite">∞ INFINITE</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">RETRY ON HTTP ERRORS</div>
+        <input type="text" class="url-cockpit-input" id="retryHttpCodesInput" placeholder="403,429,500,503"/>
+      </div>
+    </div>
+
+    <!-- ── SECTION: NETWORK ── -->
+    <div class="cfg-section-hdr">◈ NETWORK</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">PROXY URL (blank = none)</div>
+      <input type="text" class="url-cockpit-input" id="proxyInput" placeholder="socks5://127.0.0.1:9050 or http://..."/>
+    </div>
+    <div class="cfg-block">
+      <div class="pb-label">USER-AGENT (blank = default)</div>
+      <select class="cpit-sel" id="userAgentSel" style="width:100%">
+        <option value="">DEFAULT (yt-dlp)</option>
+        <option value="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36">CHROME WINDOWS</option>
+        <option value="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36">CHROME MACOS</option>
+        <option value="Mozilla/5.0 (X11; Linux x86_64; rv:120.0) Gecko/20100101 Firefox/120.0">FIREFOX LINUX</option>
+        <option value="Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15">SAFARI IOS</option>
+        <option value="custom">CUSTOM...</option>
+      </select>
+    </div>
+    <div class="cfg-block" id="customUARow" style="display:none">
+      <div class="pb-label">CUSTOM USER-AGENT STRING</div>
+      <input type="text" class="url-cockpit-input" id="customUAInput" placeholder="Mozilla/5.0 ..."/>
+    </div>
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">SOURCE IP (bind)</div>
+        <input type="text" class="url-cockpit-input" id="sourceAddressInput" placeholder="0.0.0.0"/>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">GEO-BYPASS COUNTRY</div>
+        <input type="text" class="url-cockpit-input" id="geoBypassCountryInput" placeholder="US, MA, FR..."/>
+      </div>
+    </div>
+
+    <!-- ── SECTION: POST-PROCESSING ── -->
+    <div class="cfg-section-hdr">◈ POST-PROCESSING</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">THUMBNAIL FORMAT</div>
+        <select class="cpit-sel" id="thumbFormatSel">
+          <option value="">AUTO</option>
+          <option value="jpg">JPG</option>
+          <option value="png">PNG</option>
+          <option value="webp">WEBP</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">SUBTITLE ENCODING</div>
+        <select class="cpit-sel" id="subEncodingSel">
+          <option value="">AUTO</option>
+          <option value="utf-8">UTF-8</option>
+          <option value="utf-16">UTF-16</option>
+          <option value="ascii">ASCII</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="writeInfoJsonChk" class="sw-chk"/><span>WRITE INFO JSON FILE</span></label>
+      <label class="sw-label"><input type="checkbox" id="keepVideoChk" class="sw-chk"/><span>KEEP VIDEO AFTER AUDIO EXTRACT</span></label>
+      <label class="sw-label"><input type="checkbox" id="addChaptersChk" class="sw-chk" checked/><span>ADD CHAPTERS TO METADATA</span></label>
+      <label class="sw-label"><input type="checkbox" id="splitChaptersChk" class="sw-chk"/><span>SPLIT FILE BY CHAPTERS</span></label>
+      <label class="sw-label"><input type="checkbox" id="remuxVideoChk" class="sw-chk"/><span>REMUX VIDEO WITHOUT RE-ENCODE</span></label>
+    </div>
+
+    <!-- ── SECTION: HISTORY ── -->
+    <div class="cfg-section-hdr">◈ HISTORY</div>
+
+    <div class="cfg-row">
+      <div class="cfg-block half">
+        <div class="pb-label">MAX HISTORY ENTRIES</div>
+        <select class="cpit-sel" id="maxHistorySel">
+          <option value="50">50</option>
+          <option value="100">100</option>
+          <option value="200" selected>200</option>
+          <option value="500">500</option>
+          <option value="0">UNLIMITED</option>
+        </select>
+      </div>
+      <div class="cfg-block half">
+        <div class="pb-label">DUPLICATE CHECK</div>
+        <select class="cpit-sel" id="dupCheckSel">
+          <option value="none">DISABLED</option>
+          <option value="url" selected>BY URL</option>
+          <option value="title">BY TITLE</option>
+        </select>
+      </div>
+    </div>
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="clearHistOnStartChk" class="sw-chk"/><span>CLEAR HISTORY ON SERVER START</span></label>
+      <label class="sw-label"><input type="checkbox" id="skipIfInArchiveChk" class="sw-chk" checked/><span>SKIP IF IN ARCHIVE FILE</span></label>
+    </div>
+
+    <!-- ── SECTION: NOTIFICATIONS ── -->
+    <div class="cfg-section-hdr">◈ NOTIFICATIONS</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">DISCORD WEBHOOK URL</div>
+      <div class="pb-row" style="gap:6px">
+        <input type="text" class="url-cockpit-input" id="discordWebhookInput"
+          placeholder="https://discord.com/api/webhooks/..."/>
+        <button class="cockpit-btn-sm" id="testWebhookBtn">TEST</button>
+      </div>
+      <div style="font-size:8px;color:var(--tx-dim);margin-top:4px;letter-spacing:.04em">
+        Posts a message to Discord when a download completes
+      </div>
+    </div>
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="webhookOnCompleteChk" class="sw-chk" checked/><span>NOTIFY ON COMPLETE</span></label>
+      <label class="sw-label"><input type="checkbox" id="webhookOnErrorChk" class="sw-chk"/><span>NOTIFY ON ERROR</span></label>
+      <label class="sw-label"><input type="checkbox" id="webhookIncludeThumbChk" class="sw-chk" checked/><span>INCLUDE THUMBNAIL IN MESSAGE</span></label>
+    </div>
+
+    <!-- ── SECTION: AUTH / COOKIES ── -->
+    <div class="cfg-section-hdr">◈ AUTHENTICATION</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">COOKIE FILE (Netscape format)</div>
+      <div class="pb-row" style="gap:6px;flex-wrap:wrap">
+        <input type="text" class="url-cockpit-input" id="cookieFilePathInput"
+          placeholder="~/Downloads/Prism/cookies.txt" style="flex:1"/>
+        <button class="cockpit-btn-sm" id="importCookieBtn">⬆ IMPORT FROM BROWSER</button>
+      </div>
+      <div style="font-size:8px;color:var(--tx-dim);margin-top:4px;letter-spacing:.04em">
+        Unlocks age-restricted and member-only content
+      </div>
+    </div>
+    <div class="cfg-block" id="cookieImportStatus" style="display:none">
+      <div class="pb-label">IMPORT STATUS</div>
+      <div class="cookie-import-log" id="cookieImportLog"></div>
+    </div>
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="useCookieFileChk" class="sw-chk"/><span>USE COOKIE FILE FOR DOWNLOADS</span></label>
+    </div>
+
+    <!-- ── SECTION: INTERFACE ── -->
+    <div class="cfg-section-hdr">◈ INTERFACE</div>
+
+    <div class="cfg-block">
+      <div class="pb-label">ACCENT COLOR</div>
+      <div class="accent-picker" id="accentPicker">
+        <button class="accent-swatch active" data-accent="red"    style="background:#cc1a0f" title="Red (default)"></button>
+        <button class="accent-swatch"        data-accent="amber"  style="background:#d4600a" title="Amber"></button>
+        <button class="accent-swatch"        data-accent="green"  style="background:#1a7a2a" title="Green"></button>
+        <button class="accent-swatch"        data-accent="blue"   style="background:#1a4a9a" title="Blue"></button>
+        <button class="accent-swatch"        data-accent="purple" style="background:#6a1a9a" title="Purple"></button>
+      </div>
+    </div>
+
+    <div class="cfg-switches">
+      <label class="sw-label"><input type="checkbox" id="notifyChk" class="sw-chk" checked/><span>DESKTOP NOTIFICATIONS ON COMPLETE</span></label>
+      <label class="sw-label"><input type="checkbox" id="autoOpenChk" class="sw-chk"/><span>AUTO-OPEN OUTPUT FOLDER AFTER DOWNLOAD</span></label>
+      <label class="sw-label"><input type="checkbox" id="cookieChk" class="sw-chk"/><span>USE BROWSER COOKIES (AGE-RESTRICTED)</span></label>
+      <label class="sw-label"><input type="checkbox" id="scanlineChk" class="sw-chk" checked/><span>SCANLINE OVERLAY EFFECT</span></label>
+    </div>
+
+    <!-- ── COMMIT ── -->
+    <div style="padding:10px 12px 0">
+      <button class="lc-fire-btn" id="saveSettingsBtn" style="width:100%">
+        <span class="lc-fire-main">COMMIT CONFIG</span>
+      </button>
+    </div>
+    <div class="settings-note" id="settingsNote"></div>
+
+  </div>
+</div>

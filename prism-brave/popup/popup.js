@@ -874,7 +874,7 @@ function startPolling(jobId) {
       const d = await res.json();
       updateJobStatus(d);
     } catch {}
-  }, 700);
+  }, 400);
 }
 
 function updateJobStatus(d) {
@@ -947,6 +947,18 @@ function updateJobStatus(d) {
     setDeploying(false);
     addLog("OPERATION ABORTED", "warn");
     showBanner("err", "ABORTED");
+  }
+  else if (d.status === "paused") {
+    // Keep polling while paused
+    setDeploying(true);
+    if (d.status === "paused") {
+      const line = "PAUSED — WAITING FOR RESUME";
+      if (line !== lastLogLine) {
+        addLog(line, "warn");
+        lastLogLine = line;
+      }
+    }
+    if ($("jobStats")) $("jobStats").textContent = "PAUSED";
   }
 }
 
@@ -1593,10 +1605,12 @@ tickClock();
 
 function setProgress(pct, label) {
   const clamped = Math.min(100, Math.max(0, pct || 0));
+  const rounded = Math.round(clamped) + "%";
   drawRunwayGauge(clamped);
-  // strip percentage
-  const stripPct = $("progPct");
-  if (stripPct) stripPct.textContent = Math.round(clamped) + "%";
+  // strip percentage (always visible)
+  if ($("progPct"))  $("progPct").textContent  = rounded;
+  // panel percentage (inside drawer)
+  if ($("rwPctFull")) $("rwPctFull").textContent = rounded;
   // panel status label
   if ($("jobStats")) $("jobStats").textContent = label || "";
   // auto-open drawer on first real progress
@@ -1626,7 +1640,7 @@ function drawRunwayGauge(pct) {
   const isDone = pct >= 100;
   const isProc = pct >= 99 && !isDone;
 
-  // Big bar fill
+  // Bar fill + pulse
   const fill  = $("rwBarFill");
   const pulse = $("rwBarPulse");
   if (fill) {
@@ -1634,21 +1648,21 @@ function drawRunwayGauge(pct) {
     fill.className   = "rw-bar-fill" + (isDone ? " done" : "");
   }
   if (pulse) {
-    pulse.style.left = (pct - 3) + "%";
+    pulse.style.left    = (pct - 3) + "%";
     pulse.style.display = (isDone || pct === 0) ? "none" : "block";
   }
 
-  // Percentage text — panel element is rwPctFull
+  // Panel pct element — class only (text set by setProgress)
   const pctEl = $("rwPctFull");
   if (pctEl) pctEl.className = isDone ? "rw-pct done" : "rw-pct";
 
   // State label
   const lbl = $("sgLabel");
   if (lbl) {
-    if      (isDone)  { lbl.textContent = "COMPLETE";  lbl.className = "rw-state done"; }
-    else if (isProc)  { lbl.textContent = "PROC...";   lbl.className = "rw-state proc"; }
-    else if (pct > 0) { lbl.textContent = "ACTIVE";    lbl.className = "rw-state active"; }
-    else              { lbl.textContent = "STANDBY";   lbl.className = "rw-state"; }
+    if      (isDone)  { lbl.textContent = "COMPLETE"; lbl.className = "rw-state done";   }
+    else if (isProc)  { lbl.textContent = "PROC...";  lbl.className = "rw-state proc";   }
+    else if (pct > 0) { lbl.textContent = "ACTIVE";   lbl.className = "rw-state active"; }
+    else              { lbl.textContent = "STANDBY";  lbl.className = "rw-state";        }
   }
 
   // Runway dots
@@ -1659,9 +1673,9 @@ function drawRunwayGauge(pct) {
     const isLit = i < litCount;
     const isHi  = isLit && i >= RW_DOT_COUNT - 3 && !isDone;
     dot.className = "rw-dot" +
-      (isLit  ? " lit"  : "") +
-      (isHi   ? " hi"   : "") +
-      (isDone && isLit ? " done" : "");
+      (isLit            ? " lit"  : "") +
+      (isHi             ? " hi"   : "") +
+      (isDone && isLit  ? " done" : "");
   }
 }
 
@@ -1829,7 +1843,7 @@ function renderLiveJobs(all) {
   const section = $("liveJobsSection");
   const list    = $("liveJobsList");
   const active  = Object.entries(all).filter(
-    ([, j]) => ["running","retrying","queued"].includes(j.status)
+    ([, j]) => ["running","retrying","queued","paused"].includes(j.status)
   );
 
   if (!active.length) {
@@ -1892,7 +1906,7 @@ async function renderJobsTab() {
   } catch { return; }
 
   const entries   = Object.entries(all);
-  const active    = entries.filter(([, j]) => ["running","retrying","queued"].includes(j.status));
+  const active    = entries.filter(([, j]) => ["running","retrying","queued","paused"].includes(j.status));
   const done      = entries.filter(([, j]) => j.status === "done");
   const failed    = entries.filter(([, j]) => j.status === "error");
   const completed = [...done, ...failed];
@@ -1977,7 +1991,8 @@ function buildActiveCard(jid, j) {
         </div>
       </div>
       <div class="dl-card-actions">
-        <button class="dl-act-btn abort" title="Abort" onclick="abortJob('${jid}')">✕</button>
+        <button class="dl-act-btn abort" id="abort-btn-${jid}" title="Abort">✕</button>
+        <button class="dl-act-btn pause" id="pause-btn-${jid}" data-job-id="${jid}" title="${j.paused || j.status === 'paused' ? 'Resume' : 'Pause'}">${j.paused || j.status === 'paused' ? '▶' : '⏸'}</button>
       </div>
     </div>
     <div class="dl-prog-row">
@@ -1997,6 +2012,10 @@ function buildActiveCard(jid, j) {
   `;
 
   drawSparkline(card.querySelector(`#spark-${jid}`), j.speed_history || []);
+
+  card.querySelector(`#abort-btn-${jid}`).addEventListener("click", () => abortJob(jid));
+  card.querySelector(`#pause-btn-${jid}`).addEventListener("click", () => togglePauseJob(jid));
+
   return card;
 }
 
@@ -2022,8 +2041,17 @@ function updateActiveCard(card, jid, j, rawPct) {
   if (status) {
     if      (j.status === "retrying") status.textContent = "⟳ RETRYING";
     else if (j.status === "queued")   status.textContent = "⋯ QUEUED";
+    else if (j.status === "paused")   status.textContent = "⏸ PAUSED";
     else                               status.textContent = "▶ RUNNING";
   }
+
+  const pauseBtn = card.querySelector(`#pause-btn-${jid}`);
+  const isPaused = j.paused || j.status === "paused";
+  if (pauseBtn) {
+    pauseBtn.title = isPaused ? "Resume" : "Pause";
+    pauseBtn.textContent = isPaused ? "▶" : "⏸";
+  }
+
   if (spark && j.speed_history) drawSparkline(spark, j.speed_history);
 }
 
@@ -2049,7 +2077,7 @@ function buildCompletedCard(jid, j) {
           </div>
         </div>
         <div class="dl-card-actions">
-          <button class="dl-act-btn rerun" title="Re-download" onclick="rerunJob('${jid}')">↺</button>
+          <button class="dl-act-btn rerun" id="rerun-btn-${jid}" title="Re-download">↺</button>
         </div>
       </div>
       <div class="dl-error-msg">${escHtml((j.error || "UNKNOWN ERROR").slice(0, 80))}</div>
@@ -2067,8 +2095,8 @@ function buildCompletedCard(jid, j) {
           </div>
         </div>
         <div class="dl-card-actions">
-          <button class="dl-act-btn open"  title="Open folder" onclick="openFolder('${jid}')">⎙</button>
-          <button class="dl-act-btn rerun" title="Re-download"  onclick="rerunJob('${jid}')">↺</button>
+          <button class="dl-act-btn open"  id="open-btn-${jid}"  title="Open folder">⎙</button>
+          <button class="dl-act-btn rerun" id="rerun-btn-${jid}" title="Re-download">↺</button>
         </div>
       </div>
       <div class="dl-done-row">
@@ -2077,6 +2105,13 @@ function buildCompletedCard(jid, j) {
       </div>
     `;
   }
+
+  // Attach listeners (CSP forbids inline onclick in extensions)
+  const rerunBtn = card.querySelector(`#rerun-btn-${jid}`);
+  const openBtn  = card.querySelector(`#open-btn-${jid}`);
+  if (rerunBtn) rerunBtn.addEventListener("click", () => rerunJob(jid));
+  if (openBtn)  openBtn.addEventListener("click",  () => openFolder(jid));
+
   return card;
 }
 
@@ -2107,7 +2142,42 @@ async function abortJob(jid) {
   try {
     await fetch(`${SERVER}/cancel/${jid}`, { method: "POST" });
     renderJobsTab();
-  } catch {}
+  } catch (err) {
+    console.log(`Cannoot abort job ${jid}\nERROR TYPE : ${err.name}\nERROR MSG  : ${err.message}`);
+  }
+}
+
+async function togglePauseJob(jid) {
+  try {
+    const res = await fetch(`${SERVER}/status/${jid}`);
+    if (!res.ok) return;
+    const job = await res.json();
+    if (job.paused || job.status === "paused") {
+      await resumeJob(jid);
+    } else {
+      await pauseJob(jid);
+    }
+  } catch (error) {
+    console.log(`Cannot toggle pause job ${jid}\nERROR: ${error.message}`);
+  }
+}
+
+async function pauseJob(jid) {
+  try {
+    await fetch(`${SERVER}/pause/${jid}`, { method: "POST" });
+    renderJobsTab();
+  } catch (error) {
+    console.log(`Cannot pause job ${jid}\nERROR TYPE : ${error.name}\nERROR MSG  : ${error.message}`);
+  }
+}
+
+async function resumeJob(jid) {
+  try {
+    await fetch(`${SERVER}/resume/${jid}`, { method: "POST" });
+    renderJobsTab();
+  } catch (error) {
+    console.log(`Cannot resume job ${jid}\nERROR TYPE : ${error.name}\nERROR MSG  : ${error.message}`);
+  }
 }
 
 async function abortAllJobs() {

@@ -2,6 +2,8 @@
 
 Full technical reference for the Prism extension. This covers the internal architecture, all server endpoints in detail, the UI system, and how to extend or modify the codebase.
 
+**NOTE** : Im a bit lazy to write the full README file so this was made by Ai ( u may find mistakes in explanation)
+
 ---
 
 ## Table of Contents

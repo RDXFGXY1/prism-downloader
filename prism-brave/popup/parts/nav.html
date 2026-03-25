@@ -1,0 +1,30 @@
+<!-- ═══════════════════════════════════════
+     NAV — tab selector
+     To add a tab:
+       1. Add a <button> here with data-tab="yourname"
+       2. Create parts/tab-yourname.html
+       3. Add it to build.py PARTS list
+       4. Run: python build.py
+════════════════════════════════════════ -->
+<nav class="weapon-select">
+  <button class="ws-btn active" data-tab="download">
+    <span class="ws-icon">▼</span>
+    <span class="ws-label">ACQUIRE</span>
+  </button>
+  <button class="ws-btn" data-tab="jobs">
+    <span class="ws-icon">◈</span>
+    <span class="ws-label">OPS <span class="ws-badge" id="jobsBadge"></span></span>
+  </button>
+  <button class="ws-btn" data-tab="queue">
+    <span class="ws-icon">▤</span>
+    <span class="ws-label">QUEUE <span class="ws-badge" id="queueCount"></span></span>
+  </button>
+  <button class="ws-btn" data-tab="history">
+    <span class="ws-icon">◷</span>
+    <span class="ws-label">INTEL</span>
+  </button>
+  <button class="ws-btn" data-tab="settings">
+    <span class="ws-icon">⚙</span>
+    <span class="ws-label">CONFIG</span>
+  </button>
+</nav>

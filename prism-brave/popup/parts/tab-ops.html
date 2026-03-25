@@ -1,0 +1,30 @@
+<!-- TAB: OPS -->
+<div class="tab-panel" id="tab-jobs">
+  <div class="ops-topbar">
+    <span class="ds-label" style="margin:0">OPERATIONS CENTER</span>
+    <div style="display:flex;gap:6px">
+      <button class="cockpit-btn-sm" id="refreshJobsBtn">↺ SYNC</button>
+      <button class="cockpit-btn-sm danger" id="abortAllBtn">■ ABORT ALL</button>
+    </div>
+  </div>
+  <div class="master-instruments">
+    <div class="mi-gauge"><div class="mi-val" id="jstatActive">0</div><div class="mi-lbl">ACTIVE</div><div class="mi-bar"><div class="mi-fill active-fill" id="miFillActive"></div></div></div>
+    <div class="mi-sep"></div>
+    <div class="mi-gauge"><div class="mi-val green" id="jstatDone">0</div><div class="mi-lbl">DONE</div><div class="mi-bar"><div class="mi-fill done-fill" id="miFillDone"></div></div></div>
+    <div class="mi-sep"></div>
+    <div class="mi-gauge"><div class="mi-val red" id="jstatFailed">0</div><div class="mi-lbl">FAILED</div><div class="mi-bar"><div class="mi-fill fail-fill" id="miFillFailed"></div></div></div>
+    <div class="mi-sep"></div>
+    <div class="mi-gauge wide"><div class="mi-val amber" id="jstatSpeed">—</div><div class="mi-lbl">COMBINED SPEED</div></div>
+  </div>
+  <div class="sec-hdr"><span>◈ ACTIVE EXTRACTIONS</span><span class="sec-count" id="activeCount">0</span></div>
+  <div id="activeDownloadsList"><div class="empty-ops">NO ACTIVE OPERATIONS</div></div>
+  <div class="sec-hdr">
+    <span>✓ COMPLETED</span>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="sec-count" id="completedCount">0</span>
+      <button class="cockpit-btn-sm danger" id="clearCompletedBtn">CLEAR</button>
+    </div>
+  </div>
+  <div id="completedDownloadsList"><div class="empty-ops">NO COMPLETED OPERATIONS</div></div>
+</div>
+

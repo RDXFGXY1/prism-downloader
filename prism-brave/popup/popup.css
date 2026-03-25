@@ -2137,7 +2137,7 @@ body.no-scanline::after { display: none; }
   left: 0; top: 0; bottom: 0;
   width: 0%;
   background: var(--red);
-  transition: width .35s ease;
+  transition: width .5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 .rw-bar-fill.done { background: var(--green); }
 /* moving pulse shimmer on the fill edge */

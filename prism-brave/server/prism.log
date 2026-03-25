@@ -1,0 +1,49 @@
+2026-03-25 21:53:40  INFO     ======================================================
+2026-03-25 21:53:40  INFO       Prism server starting
+2026-03-25 21:53:40  INFO       http://localhost:9191
+2026-03-25 21:53:40  INFO       Output     → /home/kyros/Downloads/Prism
+2026-03-25 21:53:40  INFO       Concurrent → 2
+2026-03-25 21:53:40  INFO       Log file   → /home/kyros/Downloads/Prism-v1 (2).0/PRISM-FINAL/prism-brave/server/prism.log  (rotates hourly, keeps 24h)
+2026-03-25 21:53:40  INFO     ======================================================
+2026-03-25 21:57:33  INFO     Queued job E29C1A6C | mode=video | https://www.youtube.com/watch?v=o67uqGj4354
+2026-03-25 21:57:33  INFO     Job E29C1A6C | mode=video | url=https://www.youtube.com/watch?v=o67uqGj4354
+2026-03-25 21:58:11  INFO     Job E29C1A6C CANCELLED
+2026-03-25 22:00:19  INFO     ======================================================
+2026-03-25 22:00:19  INFO       Prism server starting
+2026-03-25 22:00:19  INFO       http://localhost:9191
+2026-03-25 22:00:19  INFO       Output     → /home/kyros/Music
+2026-03-25 22:00:19  INFO       Concurrent → 1
+2026-03-25 22:00:19  INFO       Log file   → /home/kyros/Downloads/Prism-v1 (2).0/PRISM-FINAL/prism-brave/server/prism.log  (rotates hourly, keeps 24h)
+2026-03-25 22:00:19  INFO     ======================================================
+2026-03-25 22:00:38  INFO     Queued job 4BBD17AC | mode=video | https://www.youtube.com/watch?v=o67uqGj4354
+2026-03-25 22:00:38  INFO     Job 4BBD17AC | mode=video | url=https://www.youtube.com/watch?v=o67uqGj4354
+2026-03-25 22:00:49  INFO     Job 4BBD17AC CANCELLED
+2026-03-25 22:06:24  INFO     Queued job 3B0C3B59 | mode=video | https://www.youtube.com/watch?v=4tGMJ9URtGc
+2026-03-25 22:06:24  INFO     Job 3B0C3B59 | mode=video | url=https://www.youtube.com/watch?v=4tGMJ9URtGc
+2026-03-25 22:06:29  INFO     Job 3B0C3B59 CANCELLED
+2026-03-25 22:08:03  INFO     ======================================================
+2026-03-25 22:08:03  INFO       Prism server starting
+2026-03-25 22:08:03  INFO       http://localhost:9191
+2026-03-25 22:08:03  INFO       Output     → /home/kyros/Music
+2026-03-25 22:08:03  INFO       Concurrent → 1
+2026-03-25 22:08:03  INFO       Log file   → /home/kyros/Downloads/Prism-v1 (2).0/PRISM-FINAL/prism-brave/server/prism.log  (rotates hourly, keeps 24h)
+2026-03-25 22:08:03  INFO     ======================================================
+2026-03-25 22:08:16  INFO     Queued job 1A9E05CE | mode=video | https://www.youtube.com/watch?v=4tGMJ9URtGc
+2026-03-25 22:08:16  INFO     Job 1A9E05CE | mode=video | url=https://www.youtube.com/watch?v=4tGMJ9URtGc
+2026-03-25 22:08:33  INFO     Queued job 14CD5A34 | mode=audio | https://www.youtube.com/watch?v=4tGMJ9URtGc
+2026-03-25 22:08:33  INFO     Job 1A9E05CE CANCELLED
+2026-03-25 22:08:33  INFO     Job 14CD5A34 | mode=audio | url=https://www.youtube.com/watch?v=4tGMJ9URtGc
+2026-03-25 22:08:48  ERROR    Job 14CD5A34 FAILED: [Errno 2] No such file or directory: '/home/kyros/Music/Badscandal - Bye To You (Magic Free Release).webm' -> '/home/kyros/Music/Badscandal - Bye To You (Magic Free Release).webm'
+2026-03-25 22:09:11  INFO     Queued job 2EF92380 | mode=video | https://www.youtube.com/watch?v=9loVIHzN2aQ
+2026-03-25 22:09:11  INFO     Job 2EF92380 | mode=video | url=https://www.youtube.com/watch?v=9loVIHzN2aQ
+2026-03-25 22:09:13  INFO     Queued job BE68446D | mode=video | https://www.youtube.com/watch?v=9loVIHzN2aQ
+2026-03-25 22:09:14  INFO     Job 2EF92380 CANCELLED
+2026-03-25 22:09:14  INFO     Job BE68446D | mode=video | url=https://www.youtube.com/watch?v=9loVIHzN2aQ
+2026-03-25 22:09:22  INFO     Job BE68446D CANCELLED
+2026-03-25 22:20:50  INFO     ======================================================
+2026-03-25 22:20:50  INFO       Prism server starting
+2026-03-25 22:20:50  INFO       http://localhost:9191
+2026-03-25 22:20:50  INFO       Output     → /home/kyros/Music
+2026-03-25 22:20:50  INFO       Concurrent → 1
+2026-03-25 22:20:50  INFO       Log file   → /home/kyros/Documents/prism-brave/server/prism.log  (rotates hourly, keeps 24h)
+2026-03-25 22:20:50  INFO     ======================================================

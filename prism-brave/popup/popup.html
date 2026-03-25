@@ -1,3 +1,11 @@
+<!-- ╔══════════════════════════════════════════════════════════╗ -->
+<!-- ║  GENERATED FILE — DO NOT EDIT DIRECTLY                  ║ -->
+<!-- ║  Edit the files in popup/parts/ then run:               ║ -->
+<!-- ║      python build.py                                     ║ -->
+<!-- ╚══════════════════════════════════════════════════════════╝ -->
+
+
+<!-- ══ head.html ══ -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -8,6 +16,9 @@
 </head>
 <body>
 
+<!-- ═══════════════════════════════════════
+     CANOPY — top HUD bar
+════════════════════════════════════════ -->
 <div class="canopy">
   <div class="canopy-left">
     <div class="threat-box">
@@ -34,17 +45,44 @@
 </div>
 
 <div class="master-warning" id="masterWarning" style="display:none">
-  <span class="mw-blink">⚠</span><span id="masterWarningText">MASTER WARNING</span><span class="mw-blink">⚠</span>
+  <span class="mw-blink">⚠</span>
+  <span id="masterWarningText">MASTER WARNING</span>
+  <span class="mw-blink">⚠</span>
 </div>
 
+<!-- ══ nav.html ══ -->
+<!-- ═══════════════════════════════════════
+     NAV — tab selector
+     To add a tab:
+       1. Add a <button> here with data-tab="yourname"
+       2. Create parts/tab-yourname.html
+       3. Add it to build.py PARTS list
+       4. Run: python build.py
+════════════════════════════════════════ -->
 <nav class="weapon-select">
-  <button class="ws-btn active" data-tab="download"><span class="ws-icon">▼</span><span class="ws-label">ACQUIRE</span></button>
-  <button class="ws-btn" data-tab="jobs"><span class="ws-icon">◈</span><span class="ws-label">OPS <span class="ws-badge" id="jobsBadge"></span></span></button>
-  <button class="ws-btn" data-tab="queue"><span class="ws-icon">▤</span><span class="ws-label">QUEUE <span class="ws-badge" id="queueCount"></span></span></button>
-  <button class="ws-btn" data-tab="history"><span class="ws-icon">◷</span><span class="ws-label">INTEL</span></button>
-  <button class="ws-btn" data-tab="settings"><span class="ws-icon">⚙</span><span class="ws-label">CONFIG</span></button>
+  <button class="ws-btn active" data-tab="download">
+    <span class="ws-icon">▼</span>
+    <span class="ws-label">ACQUIRE</span>
+  </button>
+  <button class="ws-btn" data-tab="jobs">
+    <span class="ws-icon">◈</span>
+    <span class="ws-label">OPS <span class="ws-badge" id="jobsBadge"></span></span>
+  </button>
+  <button class="ws-btn" data-tab="queue">
+    <span class="ws-icon">▤</span>
+    <span class="ws-label">QUEUE <span class="ws-badge" id="queueCount"></span></span>
+  </button>
+  <button class="ws-btn" data-tab="history">
+    <span class="ws-icon">◷</span>
+    <span class="ws-label">INTEL</span>
+  </button>
+  <button class="ws-btn" data-tab="settings">
+    <span class="ws-icon">⚙</span>
+    <span class="ws-label">CONFIG</span>
+  </button>
 </nav>
 
+<!-- ══ tab-acquire.html ══ -->
 <!-- ═══════════════════════════════════════
      TAB: ACQUIRE  (compact main view)
 ════════════════════════════════════════ -->
@@ -243,6 +281,7 @@
 
   <div id="resultBanner"></div>
 
+<!-- ══ overlays.html ══ -->
   <!-- ══════════════════════════════════════
        OVERLAY PANELS  (slide up from bottom)
   ═══════════════════════════════════════ -->
@@ -697,6 +736,8 @@
 
 </div><!-- /tab-download -->
 
+
+<!-- ══ tab-ops.html ══ -->
 <!-- TAB: OPS -->
 <div class="tab-panel" id="tab-jobs">
   <div class="ops-topbar">
@@ -727,6 +768,8 @@
   <div id="completedDownloadsList"><div class="empty-ops">NO COMPLETED OPERATIONS</div></div>
 </div>
 
+
+<!-- ══ tab-queue.html ══ -->
 <!-- TAB: QUEUE -->
 <div class="tab-panel" id="tab-queue">
   <div class="ops-topbar">
@@ -765,6 +808,8 @@
   <div class="queue-list" id="queueList"><div class="empty-ops">QUEUE EMPTY — STANDBY</div></div>
 </div>
 
+
+<!-- ══ tab-intel.html ══ -->
 <!-- TAB: INTEL -->
 <div class="tab-panel" id="tab-history">
   <div class="ops-topbar">
@@ -775,6 +820,8 @@
 </div>
 
 <!-- TAB: CONFIG -->
+
+<!-- ══ tab-config.html ══ -->
 <div class="tab-panel" id="tab-settings">
   <div class="config-panel">
 
@@ -1074,6 +1121,8 @@
 
   </div>
 </div>
+
+<!-- ══ foot.html ══ -->
 
 <script src="popup.js"></script>
 </body>

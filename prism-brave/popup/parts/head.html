@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Prism</title>
+  <script src="shim.js"></script>
+  <link rel="stylesheet" href="popup.css"/>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     CANOPY — top HUD bar
+════════════════════════════════════════ -->
+<div class="canopy">
+  <div class="canopy-left">
+    <div class="threat-box">
+      <span class="srv-dot" id="srvDot"></span>
+      <span class="threat-label">SYS</span>
+      <span class="threat-val" id="srvTxt">OFFLINE</span>
+    </div>
+    <div class="callsign">
+      <span class="callsign-name">PRISM</span>
+      <span class="callsign-sub">EXTRACTION UNIT</span>
+    </div>
+  </div>
+  <div class="canopy-center">
+    <div class="hud-clock" id="hudClock">00:00:00</div>
+    <div class="hud-date" id="hudDate">--/--/----</div>
+  </div>
+  <div class="canopy-right">
+    <div class="threat-box">
+      <span class="threat-label">ACTIVE</span>
+      <span class="threat-val red" id="activeJobCount">0</span>
+    </div>
+    <button class="cockpit-btn-sm" id="refreshServerBtn">PING</button>
+  </div>
+</div>
+
+<div class="master-warning" id="masterWarning" style="display:none">
+  <span class="mw-blink">⚠</span>
+  <span id="masterWarningText">MASTER WARNING</span>
+  <span class="mw-blink">⚠</span>
+</div>

@@ -1,0 +1,197 @@
+<!-- ═══════════════════════════════════════
+     TAB: ACQUIRE  (compact main view)
+════════════════════════════════════════ -->
+<div class="tab-panel active" id="tab-download">
+
+  <!-- TARGET LOCK card -->
+  <div class="target-lock" id="infoCard" style="display:none">
+    <div class="tl-corner tl-tl"></div><div class="tl-corner tl-tr"></div>
+    <div class="tl-corner tl-bl"></div><div class="tl-corner tl-br"></div>
+    <div class="tl-thumb-wrap">
+      <img class="tl-thumb" id="infoThumb" src="" alt=""/>
+      <div class="tl-scanline"></div>
+      <span class="tl-dur" id="infoDur"></span>
+      <span class="tl-locked">TARGET LOCKED</span>
+    </div>
+    <div class="tl-data">
+      <div class="tl-title" id="infoTitle"></div>
+      <div class="tl-channel" id="infoChannel"></div>
+      <div class="tl-tags" id="infoTags"></div>
+    </div>
+  </div>
+
+  <!-- A: URL -->
+  <div class="dash-section">
+    <div class="ds-hdr">
+      <span class="ds-label">A · TARGET COORDINATES</span>
+      <div class="ds-actions">
+        <button class="cockpit-btn-sm" id="grabTabBtn">⌖ TAB</button>
+        <button class="cockpit-btn-sm" id="pasteBtn">⎘ PASTE</button>
+        <button class="cockpit-btn-fire" id="scanInfoBtn">SCAN</button>
+      </div>
+    </div>
+    <div class="url-cockpit">
+      <span class="url-prefix">URL://</span>
+      <input type="text" id="urlInput" class="url-cockpit-input" placeholder="youtube.com/watch?v=..." spellcheck="false"/>
+    </div>
+  </div>
+
+  <!-- B: WEAPON MODE -->
+  <div class="dash-section tight">
+    <div class="ds-hdr">
+      <span class="ds-label">B · WEAPON MODE</span>
+      <span class="wm-active-label" id="wmActiveLabel">VIDEO EXTRACTION</span>
+    </div>
+    <div class="weapon-modes">
+      <button class="wm-btn active" data-mode="video"><span class="wm-icon">▶</span><span class="wm-name">VIDEO</span><span class="wm-sub">MP4/MKV</span></button>
+      <button class="wm-btn" data-mode="audio"><span class="wm-icon">♪</span><span class="wm-name">AUDIO</span><span class="wm-sub">MP3/FLAC</span></button>
+      <button class="wm-btn" data-mode="playlist"><span class="wm-icon">≡</span><span class="wm-name">MULTI</span><span class="wm-sub">PLAYLIST</span></button>
+      <button class="wm-btn" data-mode="subs"><span class="wm-icon">✎</span><span class="wm-name">SUBS</span><span class="wm-sub">SRT/VTT</span></button>
+    </div>
+  </div>
+
+  <!-- CONTROL BAR -->
+  <div class="ctrl-bar">
+    <button class="ctrl-bar-btn" data-panel="overlay-format">
+      <span class="cb-icon">▦</span>
+      <span class="cb-label">FORMAT</span>
+      <span class="cb-dot" id="cbdot-format"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-postproc">
+      <span class="cb-icon">⚙</span>
+      <span class="cb-label">POST-PROC</span>
+      <span class="cb-dot" id="cbdot-postproc"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-network">
+      <span class="cb-icon">◎</span>
+      <span class="cb-label">NETWORK</span>
+      <span class="cb-dot" id="cbdot-network"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-tfc">
+      <span class="cb-icon">✦</span>
+      <span class="cb-label">FLIGHT CTL</span>
+      <span class="cb-dot" id="cbdot-tfc"></span>
+    </button>
+  </div>
+
+  <!-- LAUNCH CONSOLE -->
+  <div class="launch-console">
+    <div class="lc-left"><button class="lc-queue-btn" id="addQueueBtn"><span class="lc-q-icon">▤</span><span>QUEUE</span></button></div>
+    <div class="lc-right">
+      <button class="lc-fire-btn" id="deployBtn">
+        <span class="lc-fire-top">FIRE</span>
+        <span class="lc-fire-main" id="deployLabel">EXECUTE</span>
+        <span class="lc-fire-bot">MISSION</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ACTIVE OPERATION — BOTTOM DRAWER -->
+  <div class="drawer-root" id="activeJob" style="display:none">
+
+    <!-- STRIP: always visible, shows key stats + pull handle -->
+    <div class="drawer-strip" id="drawerStrip">
+      <button class="drawer-handle" id="drawerHandle">
+        <div class="dh-line"></div>
+        <span class="dh-label">
+          <span class="dh-dot" id="dhDot"></span>
+          ACTIVE OP
+        </span>
+        <div class="dh-line"></div>
+        <span class="dh-chevron" id="dhChevron">▲</span>
+      </button>
+      <div class="drawer-stat-bar">
+        <div class="dsb-item">
+          <span class="dsb-lbl">PROGRESS</span>
+          <span class="dsb-val" id="progPct">0%</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item">
+          <span class="dsb-lbl">SPEED</span>
+          <span class="dsb-val" id="gSpeed">—</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item">
+          <span class="dsb-lbl">ETA</span>
+          <span class="dsb-val" id="gEta">—</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item">
+          <span class="dsb-lbl">SIZE</span>
+          <span class="dsb-val" id="gSize">—</span>
+        </div>
+        <div class="dsb-div"></div>
+        <div class="dsb-item dsb-abort">
+          <button class="abort-btn" id="cancelJobBtn">■</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FULL PANEL: slides up on handle click -->
+    <div class="drawer-panel" id="drawerPanel">
+
+      <!-- header row inside panel -->
+      <div class="ops-header">
+        <div class="ops-hdr-left">
+          <span class="ops-tag">ACTIVE OP</span>
+          <span class="ops-jobid" id="jobTitleLine"></span>
+          <span class="retry-badge" id="retryBadge" style="display:none"></span>
+        </div>
+        <span class="gd-val" id="jobStats">STANDBY</span>
+      </div>
+
+      <!-- DOWNLOAD PHASE -->
+      <div id="dlPhase">
+        <!-- runway gauge full width -->
+        <div class="dp-gauge-wrap">
+          <div class="runway-gauge" id="runwayGauge">
+            <div class="rw-pct-row">
+              <span class="rw-pct" id="rwPctFull">0%</span>
+              <span class="rw-state" id="sgLabel">STANDBY</span>
+            </div>
+            <div class="rw-bar-track">
+              <div class="rw-bar-fill" id="rwBarFill"></div>
+              <div class="rw-bar-pulse" id="rwBarPulse"></div>
+            </div>
+            <div class="rw-dots" id="rwDots"></div>
+          </div>
+        </div>
+
+        <div class="wave-wrap">
+          <div class="wave-header">
+            <span class="wave-label">BANDWIDTH</span>
+            <span class="wave-peak" id="graphPeak"></span>
+          </div>
+          <canvas id="speedGraph" class="speed-graph" width="388" height="44"></canvas>
+        </div>
+        <div class="tac-log-header"><span class="ds-label">TACTICAL LOG</span></div>
+        <div class="tac-log" id="logTerminal"></div>
+      </div>
+
+      <!-- POST-PROCESSING PHASE — tape deck -->
+      <div id="ppPhase" style="display:none">
+        <div class="tape-deck">
+          <div class="td-reel-wrap">
+            <canvas id="reelL" class="td-reel" width="64" height="64"></canvas>
+            <div class="td-reel-lbl">SOURCE</div>
+          </div>
+          <div class="td-center">
+            <div class="td-tag">POST-PROCESSING</div>
+            <div class="td-filename" id="ppFilename">—</div>
+            <div class="td-step" id="ppStep">INITIALISING...</div>
+            <div class="td-tape-track">
+              <div class="td-tape-line" id="tdTapeLine"></div>
+            </div>
+            <div class="td-tool" id="ppTool">ffmpeg</div>
+          </div>
+          <div class="td-reel-wrap">
+            <canvas id="reelR" class="td-reel" width="64" height="64"></canvas>
+            <div class="td-reel-lbl">OUTPUT</div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /drawer-panel -->
+  </div><!-- /drawer-root -->
+
+  <div id="resultBanner"></div>

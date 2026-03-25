@@ -1,0 +1,85 @@
+<div class="tab-panel active" id="tab-download">
+
+  <!-- TARGET LOCK card -->
+  <div class="target-lock" id="infoCard" style="display:none">
+    <div class="tl-corner tl-tl"></div><div class="tl-corner tl-tr"></div>
+    <div class="tl-corner tl-bl"></div><div class="tl-corner tl-br"></div>
+    <div class="tl-thumb-wrap">
+      <img class="tl-thumb" id="infoThumb" src="" alt=""/>
+      <div class="tl-scanline"></div>
+      <span class="tl-dur" id="infoDur"></span>
+      <span class="tl-locked">TARGET LOCKED</span>
+    </div>
+    <div class="tl-data">
+      <div class="tl-title" id="infoTitle"></div>
+      <div class="tl-channel" id="infoChannel"></div>
+      <div class="tl-tags" id="infoTags"></div>
+    </div>
+  </div>
+
+  <!-- A: URL -->
+  <div class="dash-section">
+    <div class="ds-hdr">
+      <span class="ds-label">A · TARGET COORDINATES</span>
+      <div class="ds-actions">
+        <button class="cockpit-btn-sm" id="grabTabBtn">⌖ TAB</button>
+        <button class="cockpit-btn-sm" id="pasteBtn">⎘ PASTE</button>
+        <button class="cockpit-btn-fire" id="scanInfoBtn">SCAN</button>
+      </div>
+    </div>
+    <div class="url-cockpit">
+      <span class="url-prefix">URL://</span>
+      <input type="text" id="urlInput" class="url-cockpit-input" placeholder="youtube.com/watch?v=..." spellcheck="false"/>
+    </div>
+  </div>
+
+  <!-- B: WEAPON MODE -->
+  <div class="dash-section tight">
+    <div class="ds-hdr">
+      <span class="ds-label">B · WEAPON MODE</span>
+      <span class="wm-active-label" id="wmActiveLabel">VIDEO EXTRACTION</span>
+    </div>
+    <div class="weapon-modes">
+      <button class="wm-btn active" data-mode="video"><span class="wm-icon">▶</span><span class="wm-name">VIDEO</span><span class="wm-sub">MP4/MKV</span></button>
+      <button class="wm-btn" data-mode="audio"><span class="wm-icon">♪</span><span class="wm-name">AUDIO</span><span class="wm-sub">MP3/FLAC</span></button>
+      <button class="wm-btn" data-mode="playlist"><span class="wm-icon">≡</span><span class="wm-name">MULTI</span><span class="wm-sub">PLAYLIST</span></button>
+      <button class="wm-btn" data-mode="subs"><span class="wm-icon">✎</span><span class="wm-name">SUBS</span><span class="wm-sub">SRT/VTT</span></button>
+    </div>
+  </div>
+
+  <!-- CONTROL BAR -->
+  <div class="ctrl-bar">
+    <button class="ctrl-bar-btn" data-panel="overlay-format">
+      <span class="cb-icon">▦</span>
+      <span class="cb-label">FORMAT</span>
+      <span class="cb-dot" id="cbdot-format"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-postproc">
+      <span class="cb-icon">⚙</span>
+      <span class="cb-label">POST-PROC</span>
+      <span class="cb-dot" id="cbdot-postproc"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-network">
+      <span class="cb-icon">◎</span>
+      <span class="cb-label">NETWORK</span>
+      <span class="cb-dot" id="cbdot-network"></span>
+    </button>
+    <button class="ctrl-bar-btn" data-panel="overlay-tfc">
+      <span class="cb-icon">✦</span>
+      <span class="cb-label">FLIGHT CTL</span>
+      <span class="cb-dot" id="cbdot-tfc"></span>
+    </button>
+  </div>
+
+  <!-- LAUNCH CONSOLE -->
+  <div class="launch-console">
+    <div class="lc-left"><button class="lc-queue-btn" id="addQueueBtn"><span class="lc-q-icon">▤</span><span>QUEUE</span></button></div>
+    <div class="lc-right">
+      <button class="lc-fire-btn" id="deployBtn">
+        <span class="lc-fire-top">FIRE</span>
+        <span class="lc-fire-main" id="deployLabel">EXECUTE</span>
+        <span class="lc-fire-bot">MISSION</span>
+      </button>
+    </div>
+  </div>
+
